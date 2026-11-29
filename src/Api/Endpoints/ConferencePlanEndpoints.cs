@@ -1,5 +1,7 @@
 using Api.Extensions;
+using Api.Requests.ConferencePlans;
 using Application.Features.FavouriteSessions.Add;
+using Application.Features.FavouriteSessions.Get;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +18,11 @@ public static class ConferencePlanEndpoints
             .WithName("AddFavouriteSession")
             .WithSummary("Adds session to favourites")
             .RequireAuthorization();
+
+        group.MapGet("/", GetConferencePlan)
+            .WithName("GetConferencePlan")
+            .WithSummary("Gets conference plan")
+            .RequireAuthorization();
     }
 
     private static async Task<IResult> AddToFavourite(
@@ -27,5 +34,16 @@ public static class ConferencePlanEndpoints
     {
         var result = await sender.Send(new AddFavouriteSessionCommand(conferenceId, sessionId), cancellationToken);
         return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> GetConferencePlan(
+        [FromRoute] Guid conferenceId,
+        [FromServices] ISender sender,
+        [AsParameters] GetConferencePlanRequest request,
+        CancellationToken cancellationToken
+        )
+    {
+        var result = await sender.Send(new GetFavouriteSessionsQuery(conferenceId, request.Page, request.PageSize), cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
 }

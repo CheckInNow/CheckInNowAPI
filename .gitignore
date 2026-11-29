@@ -81,3 +81,6 @@ coverage/
 **/.claude-*
 **/claude-*.local.*
 /.env
+
+# Local manual .http scenarios
+/http/
