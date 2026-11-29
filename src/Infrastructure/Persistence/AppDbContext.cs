@@ -16,8 +16,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<Registration> Registrations => Set<Registration>();
     public DbSet<ConferenceCheckIn> ConferenceCheckIns => Set<ConferenceCheckIn>();
-
     public DbSet<SessionCheckIn> SessionCheckIns => Set<SessionCheckIn>();
+    public DbSet<FavouriteSession> FavouriteSessions => Set<FavouriteSession>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
