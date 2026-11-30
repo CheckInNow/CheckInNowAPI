@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Application.Features.FavouriteSessions.Add;
 
-public class AddFavouriteSessionValidator : AbstractValidator<AddFavouriteSessionCommand>
+public sealed class AddFavouriteSessionValidator : AbstractValidator<AddFavouriteSessionCommand>
 {
     public AddFavouriteSessionValidator()
     {
