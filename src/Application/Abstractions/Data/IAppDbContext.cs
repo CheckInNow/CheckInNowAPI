@@ -16,5 +16,6 @@ public interface IAppDbContext
     DbSet<Registration> Registrations { get; }
     DbSet<ConferenceCheckIn> ConferenceCheckIns { get; }
     DbSet<SessionCheckIn> SessionCheckIns { get; }
+    DbSet<FavouriteSession> FavouriteSessions { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
