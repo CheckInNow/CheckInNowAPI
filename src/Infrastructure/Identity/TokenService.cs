@@ -42,7 +42,7 @@ public sealed class TokenService(
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
         var refreshToken = GenerateRefreshToken();
 
-        user.RefreshToken = refreshToken;
+        user.RefreshToken = HashToken(refreshToken);
         user.RefreshTokenExpiryTime = DateTimeOffset.UtcNow.AddDays(double.Parse(configuration["Jwt:RefreshTokenExpirationInDays"]!));
         await userManager.UpdateAsync(user);
 
@@ -56,7 +56,7 @@ public sealed class TokenService(
         var user = await userManager.FindByIdAsync(userId)
                    ?? throw new InvalidOperationException("User not found.");
 
-        if (user.RefreshToken != refreshToken || user.RefreshTokenExpiryTime <= DateTimeOffset.UtcNow)
+        if (!IsRefreshTokenValid(user, refreshToken))
         {
             throw new InvalidOperationException("Invalid or expired refresh token.");
         }
@@ -85,7 +85,17 @@ public sealed class TokenService(
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out var securityToken);
+
+        ClaimsPrincipal principal;
+        SecurityToken securityToken;
+        try
+        {
+            principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out securityToken);
+        }
+        catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+        {
+            throw new InvalidOperationException("Invalid access token.");
+        }
 
         if (securityToken is not JwtSecurityToken jwtSecurityToken ||
             !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
@@ -96,6 +106,24 @@ public sealed class TokenService(
         return principal;
     }
 
+    private static bool IsRefreshTokenValid(ApplicationUser user, string refreshToken)
+    {
+        if (user.RefreshToken is null
+            || user.RefreshTokenExpiryTime is null
+            || user.RefreshTokenExpiryTime <= DateTimeOffset.UtcNow)
+        {
+            return false;
+        }
+
+        var storedHash = Encoding.UTF8.GetBytes(user.RefreshToken);
+        var incomingHash = Encoding.UTF8.GetBytes(HashToken(refreshToken));
+        return CryptographicOperations.FixedTimeEquals(storedHash, incomingHash);
+    }
+
+    private static string HashToken(string token)
+    {
+        return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    }
     private static string GenerateRefreshToken()
     {
         var randomNumber = new byte[64];
