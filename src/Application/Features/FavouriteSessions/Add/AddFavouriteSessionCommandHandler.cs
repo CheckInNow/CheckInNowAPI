@@ -63,10 +63,10 @@ public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICu
         }
         catch (DbUpdateException)
         {
-            var scannedConcurrently = await context.FavouriteSessions
+            var addedConcurrently = await context.FavouriteSessions
                 .AnyAsync(f => f.SessionId == command.SessionId && f.UserId == currentUser.UserId, cancellationToken);
 
-            if (!scannedConcurrently)
+            if (!addedConcurrently)
             {
                 throw;
             }

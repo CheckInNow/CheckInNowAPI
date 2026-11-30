@@ -11,8 +11,5 @@
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Features\FavouriteSessions\Delete\" />
-  </ItemGroup>
 </Project>
 

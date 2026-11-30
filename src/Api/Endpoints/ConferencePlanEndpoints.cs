@@ -3,6 +3,7 @@ using Api.Requests.ConferencePlans;
 using Application.Features.FavouriteSessions.Add;
 using Application.Features.FavouriteSessions.Delete;
 using Application.Features.FavouriteSessions.Get;
+using Domain.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,11 @@ public static class ConferencePlanEndpoints
         group.MapPut("/sessions/{sessionId:guid}", AddToFavourite)
             .WithName("AddFavouriteSession")
             .WithSummary("Adds session to favourites")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization();
 
         group.MapDelete("/sessions/{sessionId:guid}", DeleteFromFavourite)
@@ -32,6 +38,10 @@ public static class ConferencePlanEndpoints
         group.MapGet("/", GetConferencePlan)
             .WithName("GetConferencePlan")
             .WithSummary("Gets conference plan")
+            .Produces<PagedResult<GetFavouriteSessionsListItem>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();
     }
 
