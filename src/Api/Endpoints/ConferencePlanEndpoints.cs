@@ -1,6 +1,7 @@
 using Api.Extensions;
 using Api.Requests.ConferencePlans;
 using Application.Features.FavouriteSessions.Add;
+using Application.Features.FavouriteSessions.Delete;
 using Application.Features.FavouriteSessions.Get;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,15 @@ public static class ConferencePlanEndpoints
             .WithSummary("Adds session to favourites")
             .RequireAuthorization();
 
+        group.MapDelete("/sessions/{sessionId:guid}", DeleteFromFavourite)
+            .WithName("DeleteFavouriteSession")
+            .WithSummary("Removes session from favourites")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization();
+
         group.MapGet("/", GetConferencePlan)
             .WithName("GetConferencePlan")
             .WithSummary("Gets conference plan")
@@ -33,6 +43,16 @@ public static class ConferencePlanEndpoints
         )
     {
         var result = await sender.Send(new AddFavouriteSessionCommand(conferenceId, sessionId), cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> DeleteFromFavourite(
+        [FromRoute] Guid conferenceId,
+        [FromRoute] Guid sessionId,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteFavouriteSessionCommand(conferenceId, sessionId), cancellationToken);
         return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
     }
 
