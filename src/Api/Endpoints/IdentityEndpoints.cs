@@ -2,6 +2,7 @@ using Api.Extensions;
 using Application.Features.Identity.ConfirmEmail;
 using Application.Features.Identity.Login;
 using Application.Features.Identity.Login.GoogleLogin;
+using Application.Features.Identity.Logout;
 using Application.Features.Identity.RefreshToken;
 using Application.Features.Identity.Register;
 using Application.Features.Identity.ResendVerification;
@@ -32,6 +33,13 @@ public static class IdentityEndpoints
         group.MapPost("/refresh", Refresh)
             .WithName("RefreshToken")
             .WithSummary("Refresh an expired access token");
+
+        group.MapPost("/logout", Logout)
+            .WithName("Logout")
+            .WithSummary("Log out: revoke the current user's refresh token")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireAuthorization();
 
         group.MapPost("/confirm-email", ConfirmEmail)
             .WithName("ConfirmEmail")
@@ -90,6 +98,14 @@ public static class IdentityEndpoints
     {
         var result = await sender.Send(command, cancellationToken);
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> Logout(
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new LogoutCommand(), cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
     }
 
     private static async Task<IResult> Refresh(
