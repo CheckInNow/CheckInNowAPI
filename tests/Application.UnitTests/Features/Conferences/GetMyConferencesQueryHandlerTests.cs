@@ -14,15 +14,11 @@ public sealed class GetMyConferencesQueryHandlerTests
     private static readonly Guid OwnerId = Guid.NewGuid();
     private static readonly Guid OtherOrganizerId = Guid.NewGuid();
 
-    private static readonly DateTimeOffset Now = new(2027, 5, 15, 12, 0, 0, TimeSpan.Zero);
-
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
-    private readonly TimeProvider _timeProvider = Substitute.For<TimeProvider>();
 
     public GetMyConferencesQueryHandlerTests()
     {
         _currentUser.UserId.Returns(OwnerId);
-        _timeProvider.GetUtcNow().Returns(Now);
     }
 
     [Fact]
@@ -30,11 +26,11 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "Later", StartAt(20));
-        await SeedConferenceAsync(dbContext, OwnerId, "Earlier", StartAt(10));
-        await SeedConferenceAsync(dbContext, OwnerId, "Deleted", StartAt(5), deleted: true);
-        await SeedConferenceAsync(dbContext, OtherOrganizerId, "Foreign", StartAt(1));
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        await SeedConferenceAsync(dbContext, OwnerId, "Later", StartInDays(20));
+        await SeedConferenceAsync(dbContext, OwnerId, "Earlier", StartInDays(10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Deleted", StartInDays(5), deleted: true);
+        await SeedConferenceAsync(dbContext, OtherOrganizerId, "Foreign", StartInDays(1));
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(new GetMyConferencesQuery(), TestContext.Current.CancellationToken);
@@ -50,9 +46,9 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "Mine", StartAt(10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Mine", StartInDays(10));
         _currentUser.UserId.Returns(OtherOrganizerId);
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(new GetMyConferencesQuery(), TestContext.Current.CancellationToken);
@@ -68,12 +64,12 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "First", StartAt(10));
-        await SeedConferenceAsync(dbContext, OwnerId, "Second", StartAt(11));
-        await SeedConferenceAsync(dbContext, OwnerId, "Third", StartAt(12));
-        await SeedConferenceAsync(dbContext, OwnerId, "Deleted", StartAt(13), deleted: true);
-        await SeedConferenceAsync(dbContext, OtherOrganizerId, "Foreign", StartAt(14));
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        await SeedConferenceAsync(dbContext, OwnerId, "First", StartInDays(10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Second", StartInDays(11));
+        await SeedConferenceAsync(dbContext, OwnerId, "Third", StartInDays(12));
+        await SeedConferenceAsync(dbContext, OwnerId, "Deleted", StartInDays(13), deleted: true);
+        await SeedConferenceAsync(dbContext, OtherOrganizerId, "Foreign", StartInDays(14));
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(new GetMyConferencesQuery(Page: 2, PageSize: 2), TestContext.Current.CancellationToken);
@@ -91,13 +87,13 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "OlderPast", StartAt(1));
-        await SeedConferenceAsync(dbContext, OwnerId, "RecentPast", StartAt(10));
-        await SeedConferenceAsync(dbContext, OwnerId, "Ongoing", StartAt(15));
-        await SeedConferenceAsync(dbContext, OwnerId, "Future", StartAt(20));
-        await SeedConferenceAsync(dbContext, OwnerId, "DeletedPast", StartAt(5), deleted: true);
-        await SeedConferenceAsync(dbContext, OtherOrganizerId, "ForeignPast", StartAt(3));
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        await SeedConferenceAsync(dbContext, OwnerId, "OlderPast", StartInDays(-10));
+        await SeedConferenceAsync(dbContext, OwnerId, "RecentPast", StartInDays(-5));
+        await SeedConferenceAsync(dbContext, OwnerId, "Ongoing", StartInDays(-0.5));
+        await SeedConferenceAsync(dbContext, OwnerId, "Future", StartInDays(5));
+        await SeedConferenceAsync(dbContext, OwnerId, "DeletedPast", StartInDays(-7), deleted: true);
+        await SeedConferenceAsync(dbContext, OtherOrganizerId, "ForeignPast", StartInDays(-8));
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(
@@ -114,12 +110,12 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "Past", StartAt(1));
-        await SeedConferenceAsync(dbContext, OwnerId, "Later", StartAt(25));
-        await SeedConferenceAsync(dbContext, OwnerId, "Ongoing", StartAt(15));
-        await SeedConferenceAsync(dbContext, OwnerId, "Sooner", StartAt(20));
-        await SeedConferenceAsync(dbContext, OtherOrganizerId, "ForeignFuture", StartAt(21));
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        await SeedConferenceAsync(dbContext, OwnerId, "Past", StartInDays(-10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Later", StartInDays(10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Ongoing", StartInDays(-0.5));
+        await SeedConferenceAsync(dbContext, OwnerId, "Sooner", StartInDays(5));
+        await SeedConferenceAsync(dbContext, OtherOrganizerId, "ForeignFuture", StartInDays(6));
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(
@@ -136,11 +132,11 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "Past1", StartAt(1));
-        await SeedConferenceAsync(dbContext, OwnerId, "Past2", StartAt(2));
-        await SeedConferenceAsync(dbContext, OwnerId, "Past3", StartAt(3));
-        await SeedConferenceAsync(dbContext, OwnerId, "Future", StartAt(20));
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        await SeedConferenceAsync(dbContext, OwnerId, "Past1", StartInDays(-10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Past2", StartInDays(-9));
+        await SeedConferenceAsync(dbContext, OwnerId, "Past3", StartInDays(-8));
+        await SeedConferenceAsync(dbContext, OwnerId, "Future", StartInDays(5));
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(
@@ -159,9 +155,9 @@ public sealed class GetMyConferencesQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        await SeedConferenceAsync(dbContext, OwnerId, "Mine", StartAt(10));
+        await SeedConferenceAsync(dbContext, OwnerId, "Mine", StartInDays(10));
         _currentUser.UserId.Returns((Guid?)null);
-        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser, _timeProvider);
+        var handler = new GetMyConferencesQueryHandler(dbContext, _currentUser);
 
         // Act
         var result = await handler.Handle(new GetMyConferencesQuery(), TestContext.Current.CancellationToken);
@@ -171,7 +167,7 @@ public sealed class GetMyConferencesQueryHandlerTests
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
     }
 
-    private static DateTimeOffset StartAt(int day) => new(2027, 5, day, 9, 0, 0, TimeSpan.Zero);
+    private static DateTimeOffset StartInDays(double days) => DateTimeOffset.UtcNow.AddDays(days);
 
     private static async Task SeedConferenceAsync(
         AppDbContext dbContext, Guid organizerId, string name, DateTimeOffset startDate, bool deleted = false)

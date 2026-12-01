@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.GetMy;
 
-public sealed class GetMyConferencesQueryHandler(IAppDbContext dbContext, ICurrentUser currentUser, TimeProvider timeProvider)
+public sealed class GetMyConferencesQueryHandler(IAppDbContext dbContext, ICurrentUser currentUser)
     : IQueryHandler<GetMyConferencesQuery, PagedResult<ConferenceListItemResponse>>
 {
     public async Task<Result<PagedResult<ConferenceListItemResponse>>> Handle(GetMyConferencesQuery query, CancellationToken cancellationToken = default)
@@ -23,7 +23,7 @@ public sealed class GetMyConferencesQueryHandler(IAppDbContext dbContext, ICurre
 
         if (query.Status is { } status)
         {
-            conferences = conferences.WhereStatus(status, timeProvider.GetUtcNow());
+            conferences = conferences.WhereStatus(status, DateTimeOffset.UtcNow);
         }
 
         var totalCount = await conferences.CountAsync(cancellationToken);

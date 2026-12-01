@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.GetAll;
 
-public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext, TimeProvider timeProvider)
+public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext)
     : IQueryHandler<GetAllConferencesQuery, PagedResult<ConferenceListItemResponse>>
 {
     public async Task<Result<PagedResult<ConferenceListItemResponse>>> Handle(GetAllConferencesQuery query, CancellationToken cancellationToken = default)
@@ -15,7 +15,7 @@ public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext, TimeP
 
         if (query.Status is { } status)
         {
-            conferences = conferences.WhereStatus(status, timeProvider.GetUtcNow());
+            conferences = conferences.WhereStatus(status, DateTimeOffset.UtcNow);
         }
 
         var totalCount = await conferences.CountAsync(cancellationToken);
