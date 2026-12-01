@@ -21,7 +21,8 @@ try
 
     // Serilog
     builder.Host.UseSerilog((context, loggerConfiguration) =>
-        loggerConfiguration.ReadFrom.Configuration(context.Configuration));
+        loggerConfiguration.ReadFrom.Configuration(context.Configuration),
+        writeToProviders: true);
 
     // Aspire-managed PostgreSQL
     builder.AddNpgsqlDbContext<AppDbContext>("db");
