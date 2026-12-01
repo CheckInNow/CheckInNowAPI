@@ -1,5 +1,6 @@
 using Api.Extensions;
 using Api.Requests.Conferences;
+using Application.Features.Conferences;
 using Application.Features.Conferences.Create;
 using Application.Features.Conferences.Delete;
 using Application.Features.Conferences.Get;

@@ -1,5 +1,4 @@
 using Application.Abstractions.Messaging;
-using Application.Features.Conferences.GetAll;
 using Domain.Common;
 
 namespace Application.Features.Conferences.GetMy;
