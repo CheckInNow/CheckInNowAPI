@@ -41,7 +41,7 @@ public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICu
             return Result.Failure<AddFavouriteSessionResponse>(Error.Forbidden("FavouriteSession.NotRegistered", "You must be registered for this conference to add its sessions to your plan."));
         }
 
-        if (rules.IsSessionAlreadyEnded)
+        if (rules.IsSessionAlreadyEnded && !rules.IsAlreadyFavourite)
         {
             return Result.Failure<AddFavouriteSessionResponse>(Error.Conflict("Session.AlreadyEnded", "Session has already ended and cannot be added to your plan."));
         }
