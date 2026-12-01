@@ -20,11 +20,18 @@ public sealed class GetMyConferencesQueryHandler(IAppDbContext dbContext, ICurre
         var conferences = dbContext.Conferences
             .Where(c => c.OrganizerId == organizerId && c.DeletedAt == null);
 
+        if (query.Status is { } status)
+        {
+            conferences = conferences.WhereStatus(status, DateTimeOffset.UtcNow);
+        }
+
         var totalCount = await conferences.CountAsync(cancellationToken);
 
-        var items = await conferences
-            .OrderBy(c => c.StartDate)
-            .ThenBy(c => c.Id)
+        var ordered = query.Status is { } orderStatus
+            ? conferences.OrderByStatus(orderStatus)
+            : conferences.OrderBy(c => c.StartDate).ThenBy(c => c.Id);
+
+        var items = await ordered
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(c => new ConferenceListItemResponse(c.Id, c.Name, c.StartDate,

@@ -23,13 +23,17 @@ public static class ConferenceEndpoints
         group.MapGet("/", GetConferences)
             .WithName("GetConferences")
             .WithSummary("Get paginated conferences.")
+            .WithDescription("Optional `status` filter: `upcoming` (end date in the future, includes ongoing; ordered by start date ascending) or `past` (already ended; ordered by start date descending). When omitted, all conferences are returned.")
             .Produces<PagedResult<ConferenceListItemResponse>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .AllowAnonymous();
 
         group.MapGet("/my", GetMyConferences)
             .WithName("GetMyConferences")
             .WithSummary("Get paginated conferences owned by the current organizer.")
+            .WithDescription("Optional `status` filter: `upcoming` (end date in the future, includes ongoing; ordered by start date ascending) or `past` (already ended; ordered by start date descending). When omitted, all owned conferences are returned.")
             .Produces<PagedResult<ConferenceListItemResponse>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .RequireAuthorization("Organizer");
