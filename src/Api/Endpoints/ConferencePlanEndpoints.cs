@@ -19,7 +19,7 @@ public static class ConferencePlanEndpoints
         group.MapPut("/sessions/{sessionId:guid}", AddToFavourite)
             .WithName("AddFavouriteSession")
             .WithSummary("Adds session to favourites")
-            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -53,7 +53,7 @@ public static class ConferencePlanEndpoints
         )
     {
         var result = await sender.Send(new AddFavouriteSessionCommand(conferenceId, sessionId), cancellationToken);
-        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
 
     private static async Task<IResult> DeleteFromFavourite(

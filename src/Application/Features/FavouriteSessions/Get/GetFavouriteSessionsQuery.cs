@@ -13,4 +13,5 @@ public sealed record GetFavouriteSessionsListItem(
     Guid RoomId,
     string RoomName,
     Guid SpeakerId,
-    string SpeakerName);
+    string SpeakerName,
+    IReadOnlyList<ConflictingSession> ConflictsWith);
