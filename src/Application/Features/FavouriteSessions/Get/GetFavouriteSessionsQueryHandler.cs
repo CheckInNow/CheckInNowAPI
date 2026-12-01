@@ -51,16 +51,30 @@ public sealed class GetFavouriteSessionsQueryHandler(IAppDbContext context, ICur
             .ThenBy(f => f.SessionId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(r => new GetFavouriteSessionsListItem(
-                r.SessionId,
-                r.Session.Title,
-                r.Session.StartTime,
-                r.Session.EndTime,
-                r.Session.RoomId,
-                r.Session.Room.Name,
-                r.Session.SpeakerId,
-                r.Session.Speaker.FirstName + " " + r.Session.Speaker.LastName
-                ))
+            .Select(f => new GetFavouriteSessionsListItem(
+                f.SessionId,
+                f.Session.Title,
+                f.Session.StartTime,
+                f.Session.EndTime,
+                f.Session.RoomId,
+                f.Session.Room.Name,
+                f.Session.SpeakerId,
+                f.Session.Speaker.FirstName + " " + f.Session.Speaker.LastName,
+                context.FavouriteSessions
+                    .Where(fs => fs.Session.StartTime < f.Session.EndTime
+                        && f.Session.StartTime < fs.Session.EndTime
+                        && fs.UserId == currentUser.UserId
+                        && fs.Session.ConferenceId == request.ConferenceId
+                        && fs.Session.DeletedAt == null
+                        && fs.SessionId != f.SessionId)
+                    .OrderBy(fs => fs.Session.StartTime)
+                    .ThenBy(fs => fs.SessionId)
+                    .Select(fs => new ConflictingSession(
+                        fs.SessionId,
+                        fs.Session.Title,
+                        fs.Session.StartTime,
+                        fs.Session.EndTime))
+                    .ToList()))
             .ToListAsync(cancellationToken);
 
         var pagedResult = new PagedResult<GetFavouriteSessionsListItem>(items, totalCount, page, pageSize);

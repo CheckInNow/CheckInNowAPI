@@ -1,7 +1,6 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
-using Application.Features.Conferences.GetAll;
 using Domain.Common;
 using Microsoft.EntityFrameworkCore;
 

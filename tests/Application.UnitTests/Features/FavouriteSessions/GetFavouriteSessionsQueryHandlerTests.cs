@@ -228,4 +228,170 @@ public sealed class GetFavouriteSessionsQueryHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
     }
+
+    [Fact]
+    public async Task Handle_Should_Return_ConflictsWith_For_Overlapping_Sessions()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var start = scenario.Session.StartTime;
+        var a = scenario.Session;
+        var b = await SeedSessionAsync(dbContext, scenario.Conference, start.AddMinutes(30), start.AddMinutes(90), "B");
+        var c = await SeedSessionAsync(dbContext, scenario.Conference, start.AddHours(1), start.AddHours(2), "C");
+        var d = await SeedSessionAsync(dbContext, scenario.Conference, start.AddHours(4), start.AddHours(5), "D");
+        foreach (var session in new[] { a, b, c, d })
+        {
+            await SeedFavouriteAsync(dbContext, scenario.User.Id, session.Id);
+        }
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var items = result.Value!.Items.ToDictionary(i => i.Id);
+        items[a.Id].ConflictsWith.Select(x => x.Id).Should().Equal(b.Id);
+        items[b.Id].ConflictsWith.Select(x => x.Id).Should().Equal(a.Id, c.Id);
+        items[c.Id].ConflictsWith.Select(x => x.Id).Should().Equal(b.Id);
+        items[d.Id].ConflictsWith.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Map_Conflicting_Session_Details()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var other = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.StartTime.AddMinutes(30), scenario.Session.EndTime.AddMinutes(30), "Other");
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, scenario.Session.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, other.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        var first = result.Value!.Items.Single(i => i.Id == scenario.Session.Id);
+        var conflict = first.ConflictsWith.Should().ContainSingle().Subject;
+        conflict.Id.Should().Be(other.Id);
+        conflict.Title.Should().Be("Other");
+        conflict.StartTime.Should().Be(other.StartTime);
+        conflict.EndTime.Should().Be(other.EndTime);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Sessions_That_Only_Touch()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var next = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.EndTime, scenario.Session.EndTime.AddHours(1));
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, scenario.Session.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, next.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.Value!.Items.Should().HaveCount(2);
+        result.Value.Items.Should().OnlyContain(i => i.ConflictsWith.Count == 0);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Calculate_ConflictsWith_Across_Pages()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var start = scenario.Session.StartTime;
+        var a = scenario.Session;
+        var b = await SeedSessionAsync(dbContext, scenario.Conference, start.AddMinutes(30), start.AddMinutes(90), "B");
+        var c = await SeedSessionAsync(dbContext, scenario.Conference, start.AddHours(1), start.AddHours(2), "C");
+        foreach (var session in new[] { a, b, c })
+        {
+            await SeedFavouriteAsync(dbContext, scenario.User.Id, session.Id);
+        }
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id, Page: 2, PageSize: 1), TestContext.Current.CancellationToken);
+
+        // Assert
+        var item = result.Value!.Items.Should().ContainSingle().Subject;
+        item.Id.Should().Be(b.Id);
+        item.ConflictsWith.Select(x => x.Id).Should().Equal(a.Id, c.Id);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Deleted_Sessions_In_ConflictsWith()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var deleted = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.StartTime.AddMinutes(30), scenario.Session.EndTime.AddMinutes(30));
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, scenario.Session.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, deleted.Id);
+        deleted.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        var item = result.Value!.Items.Should().ContainSingle().Subject;
+        item.Id.Should().Be(scenario.Session.Id);
+        item.ConflictsWith.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Favourites_Of_Another_User_In_ConflictsWith()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var otherUser = await RegistrationTestData.SeedUserAsync(dbContext);
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.StartTime.AddMinutes(30), scenario.Session.EndTime.AddMinutes(30));
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, scenario.Session.Id);
+        await SeedFavouriteAsync(dbContext, otherUser.Id, overlapping.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        var item = result.Value!.Items.Should().ContainSingle().Subject;
+        item.ConflictsWith.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Favourites_From_Another_Conference_In_ConflictsWith()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var otherConference = await RegistrationTestData.SeedConferenceAsync(dbContext);
+        var sameTime = await SeedSessionAsync(dbContext, otherConference, scenario.Session.StartTime, scenario.Session.EndTime);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, scenario.Session.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, sameTime.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new GetFavouriteSessionsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new GetFavouriteSessionsQuery(scenario.Conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        var item = result.Value!.Items.Should().ContainSingle().Subject;
+        item.Id.Should().Be(scenario.Session.Id);
+        item.ConflictsWith.Should().BeEmpty();
+    }
 }

@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.FavouriteSessions.Add;
 
-public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICurrentUser currentUser) : ICommandHandler<AddFavouriteSessionCommand>
+public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICurrentUser currentUser) : ICommandHandler<AddFavouriteSessionCommand, AddFavouriteSessionResponse>
 {
-    public async Task<Result> Handle(AddFavouriteSessionCommand command, CancellationToken cancellationToken)
+    public async Task<Result<AddFavouriteSessionResponse>> Handle(AddFavouriteSessionCommand command, CancellationToken cancellationToken)
     {
         if (currentUser.UserId is null)
         {
-            return Result.Failure(Error.Forbidden("Auth.Forbidden", "Current user could not be determined."));
+            return Result.Failure<AddFavouriteSessionResponse>(Error.Forbidden("Auth.Forbidden", "Current user could not be determined."));
         }
 
         var rules = await context.Sessions.Where(s => s.Id == command.SessionId
@@ -22,6 +22,8 @@ public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICu
             && s.Conference.DeletedAt == null)
             .Select(s => new
             {
+                SessionStartTime = s.StartTime,
+                SessionEndTime = s.EndTime,
                 IsUserRegistered = context.Registrations.Any(r => r.UserId == currentUser.UserId
                     && r.ConferenceId == command.ConferenceId),
                 IsSessionAlreadyEnded = s.EndTime <= DateTimeOffset.UtcNow,
@@ -31,24 +33,39 @@ public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICu
 
         if (rules is null)
         {
-            return Result.Failure(Error.NotFound("Session.NotFound", $"Session with ID '{command.SessionId}' was not found."));
+            return Result.Failure<AddFavouriteSessionResponse>(Error.NotFound("Session.NotFound", $"Session with ID '{command.SessionId}' was not found."));
         }
 
         if (!rules.IsUserRegistered)
         {
-            return Result.Failure(Error.Forbidden("FavouriteSession.NotRegistered", "You must be registered for this conference to add its sessions to your plan."));
+            return Result.Failure<AddFavouriteSessionResponse>(Error.Forbidden("FavouriteSession.NotRegistered", "You must be registered for this conference to add its sessions to your plan."));
         }
+
+        if (rules.IsSessionAlreadyEnded && !rules.IsAlreadyFavourite)
+        {
+            return Result.Failure<AddFavouriteSessionResponse>(Error.Conflict("Session.AlreadyEnded", "Session has already ended and cannot be added to your plan."));
+        }
+
+        var overlappingSessions = await context.FavouriteSessions
+            .Where(fs => fs.Session.StartTime < rules.SessionEndTime
+                && rules.SessionStartTime < fs.Session.EndTime
+                && fs.UserId == currentUser.UserId
+                && fs.Session.ConferenceId == command.ConferenceId
+                && fs.Session.DeletedAt == null
+                && fs.SessionId != command.SessionId)
+            .Select(fs => new ConflictingSession(
+                fs.SessionId,
+                fs.Session.Title,
+                fs.Session.StartTime,
+                fs.Session.EndTime))
+            .ToListAsync(cancellationToken);
+
+        var overlappingSessionsResponse = new AddFavouriteSessionResponse(overlappingSessions);
 
         if (rules.IsAlreadyFavourite)
         {
-            return Result.Success();
+            return Result.Success(overlappingSessionsResponse);
         }
-
-        if (rules.IsSessionAlreadyEnded)
-        {
-            return Result.Failure(Error.Conflict("Session.AlreadyEnded", "Session has already ended and cannot be added to your plan."));
-        }
-
         var favouriteSession = new FavouriteSession
         {
             UserId = currentUser.UserId.Value,
@@ -71,9 +88,9 @@ public sealed class AddFavouriteSessionCommandHandler(IAppDbContext context, ICu
                 throw;
             }
 
-            return Result.Success();
+            return Result.Success(overlappingSessionsResponse);
         }
 
-        return Result.Success();
+        return Result.Success(overlappingSessionsResponse);
     }
 }

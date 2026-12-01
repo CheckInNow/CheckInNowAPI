@@ -244,4 +244,193 @@ public sealed class AddFavouriteSessionCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
     }
+
+    [Fact]
+    public async Task Handle_Should_Return_Empty_Conflicts_When_Plan_Is_Empty()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, scenario.Session.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Return_Overlapping_Favourite_Session_Regardless_Of_Room()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var existing = scenario.Session;
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, existing.Id);
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, existing.StartTime.AddMinutes(30), existing.EndTime.AddMinutes(30));
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, overlapping.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var conflict = result.Value!.ConflictingSessions.Should().ContainSingle().Subject;
+        conflict.Id.Should().Be(existing.Id);
+        conflict.Title.Should().Be(existing.Title);
+        conflict.StartTime.Should().Be(existing.StartTime);
+        conflict.EndTime.Should().Be(existing.EndTime);
+        dbContext.FavouriteSessions.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Return_All_Overlapping_Favourite_Sessions()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var start = scenario.Session.StartTime;
+        var first = await SeedSessionAsync(dbContext, scenario.Conference, start, start.AddHours(1));
+        var second = await SeedSessionAsync(dbContext, scenario.Conference, start.AddHours(1), start.AddHours(2));
+        var wide = await SeedSessionAsync(dbContext, scenario.Conference, start.AddMinutes(30), start.AddMinutes(90));
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, first.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, second.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, wide.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.ConflictingSessions.Select(c => c.Id).Should().BeEquivalentTo(new[] { first.Id, second.Id });
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Sessions_That_Only_Touch()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var existing = scenario.Session;
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, existing.Id);
+        var startsWhenExistingEnds = await SeedSessionAsync(dbContext, scenario.Conference, existing.EndTime, existing.EndTime.AddHours(1));
+        var endsWhenExistingStarts = await SeedSessionAsync(dbContext, scenario.Conference, existing.StartTime.AddHours(-1), existing.StartTime);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var after = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, startsWhenExistingEnds.Id), TestContext.Current.CancellationToken);
+        var before = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, endsWhenExistingStarts.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        after.Value!.ConflictingSessions.Should().BeEmpty();
+        before.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Sessions_That_Are_Not_In_The_Plan()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.StartTime.AddMinutes(30), scenario.Session.EndTime.AddMinutes(30));
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, overlapping.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Deleted_Sessions()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var existing = scenario.Session;
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, existing.Id);
+        existing.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, existing.StartTime.AddMinutes(30), existing.EndTime.AddMinutes(30));
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, overlapping.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Favourites_Of_Another_User()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var otherUser = await RegistrationTestData.SeedUserAsync(dbContext);
+        await RegistrationTestData.SeedRegistrationAsync(dbContext, scenario.Conference.Id, otherUser.Id);
+        await SeedFavouriteAsync(dbContext, otherUser.Id, scenario.Session.Id);
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, scenario.Session.StartTime.AddMinutes(30), scenario.Session.EndTime.AddMinutes(30));
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, overlapping.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Report_Favourites_From_Another_Conference()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var otherConference = await RegistrationTestData.SeedConferenceAsync(dbContext);
+        var sameTimeInOtherConference = await SeedSessionAsync(dbContext, otherConference, scenario.Session.StartTime, scenario.Session.EndTime);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, sameTimeInOtherConference.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, scenario.Session.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.ConflictingSessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Return_Conflicts_When_Session_Is_Already_Favourite()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var scenario = await SeedRegisteredUserWithSessionAsync(dbContext);
+        var existing = scenario.Session;
+        var overlapping = await SeedSessionAsync(dbContext, scenario.Conference, existing.StartTime.AddMinutes(30), existing.EndTime.AddMinutes(30));
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, existing.Id);
+        await SeedFavouriteAsync(dbContext, scenario.User.Id, overlapping.Id);
+        _currentUser.UserId.Returns(scenario.User.Id);
+        var handler = new AddFavouriteSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new AddFavouriteSessionCommand(scenario.Conference.Id, overlapping.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.ConflictingSessions.Should().ContainSingle(c => c.Id == existing.Id);
+        result.Value.ConflictingSessions.Should().NotContain(c => c.Id == overlapping.Id);
+        dbContext.FavouriteSessions.Should().HaveCount(2);
+    }
 }
