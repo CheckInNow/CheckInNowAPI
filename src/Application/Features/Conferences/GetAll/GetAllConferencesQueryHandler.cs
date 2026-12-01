@@ -1,22 +1,30 @@
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
-using Application.Features.Conferences.Get;
 using Domain.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.GetAll;
 
-public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext) : IQueryHandler<GetAllConferencesQuery, PagedResult<ConferenceListItemResponse>>
+public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext, TimeProvider timeProvider)
+    : IQueryHandler<GetAllConferencesQuery, PagedResult<ConferenceListItemResponse>>
 {
     public async Task<Result<PagedResult<ConferenceListItemResponse>>> Handle(GetAllConferencesQuery query, CancellationToken cancellationToken = default)
     {
-        var totalCount = await dbContext.Conferences
-            .Where(c => c.DeletedAt == null)
-            .CountAsync(cancellationToken);
+        var conferences = dbContext.Conferences
+            .Where(c => c.DeletedAt == null);
 
-        var items = await dbContext.Conferences
-            .Where(c => c.DeletedAt == null)
-            .OrderByDescending(c => c.CreatedAt)
+        if (query.Status is { } status)
+        {
+            conferences = conferences.WhereStatus(status, timeProvider.GetUtcNow());
+        }
+
+        var totalCount = await conferences.CountAsync(cancellationToken);
+
+        var ordered = query.Status is { } orderStatus
+            ? conferences.OrderByStatus(orderStatus)
+            : conferences.OrderByDescending(c => c.CreatedAt);
+
+        var items = await ordered
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
             .Select(c => new ConferenceListItemResponse(c.Id, c.Name, c.StartDate,
