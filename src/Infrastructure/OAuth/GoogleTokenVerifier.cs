@@ -8,6 +8,11 @@ public sealed class GoogleTokenVerifier(IConfiguration config) : IGoogleTokenVer
 {
     public async Task<GoogleUserInfo?> ValidateAsync(string idToken, CancellationToken ct)
     {
+        if (string.IsNullOrWhiteSpace(idToken))
+        {
+            return null;
+        }
+
         var settings = new GoogleJsonWebSignature.ValidationSettings
         {
             Audience = [config["Authentication:Google:ClientId"]
@@ -19,7 +24,7 @@ public sealed class GoogleTokenVerifier(IConfiguration config) : IGoogleTokenVer
             var payload = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
             return new GoogleUserInfo(payload.Subject, payload.Email, payload.EmailVerified, payload.GivenName, payload.FamilyName);
         }
-        catch (InvalidJwtException)
+        catch (Exception ex) when (ex is InvalidJwtException or ArgumentException or FormatException)
         {
             return null;
         }
