@@ -37,7 +37,7 @@ services:
       - LOKI_URL=${LOKI_URL}
       - LOKI_USER=${LOKI_USER}
       - LOKI_TOKEN=${LOKI_TOKEN}
-      - LOKI_SERVICE_NAME=${LOKI_SERVICE_NAME:-${OTEL_SERVICE_NAME}}
+      - LOKI_SERVICE_NAME=${LOKI_SERVICE_NAME}
     depends_on:
       postgres:
         condition: service_healthy

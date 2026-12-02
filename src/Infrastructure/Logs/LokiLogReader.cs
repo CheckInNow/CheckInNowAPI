@@ -19,11 +19,6 @@ public sealed class LokiLogReader(HttpClient httpClient, IConfiguration configur
         var token = configuration["LOKI_TOKEN"];
         var serviceName = configuration["LOKI_SERVICE_NAME"];
 
-        if (string.IsNullOrWhiteSpace(serviceName))
-        {
-            serviceName = configuration["OTEL_SERVICE_NAME"];
-        }
-
         if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(user)
             || string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(serviceName))
         {
