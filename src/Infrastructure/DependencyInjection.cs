@@ -3,6 +3,7 @@ using System.Text;
 using Application.Abstractions.Data;
 using Application.Abstractions.Email;
 using Application.Abstractions.Identity;
+using Application.Abstractions.Logs;
 using Application.Abstractions.OAuth;
 using Application.Abstractions.Shared;
 using Domain.Constants;
@@ -10,6 +11,7 @@ using Domain.Entities;
 using Infrastructure.BackgroundServices;
 using Infrastructure.Email;
 using Infrastructure.Identity;
+using Infrastructure.Logs;
 using Infrastructure.OAuth;
 using Infrastructure.Persistence;
 using Infrastructure.Shared;
@@ -30,6 +32,7 @@ public static class DependencyInjection
         services.AddAuth(configuration);
         services.AddCachingServices();
         services.AddEmail(configuration);
+        services.AddLogReader();
 
         return services;
     }
@@ -117,5 +120,10 @@ public static class DependencyInjection
         {
             services.AddScoped<IEmailSender, MailpitEmailSender>();
         }
+    }
+
+    private static void AddLogReader(this IServiceCollection services)
+    {
+        services.AddHttpClient<ILogReader, LokiLogReader>(client => client.Timeout = TimeSpan.FromSeconds(15));
     }
 }
