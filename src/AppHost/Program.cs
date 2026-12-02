@@ -25,7 +25,8 @@ var mailpit = builder.AddMailPit("mailpit")
 var jwtSecret = builder.AddParameter("jwt-secret", secret: true);
 var googleClientId = builder.AddParameter("google-client-id", secret: true);
 
-builder.AddProject<Projects.Api>("api")
+
+var api = builder.AddProject<Projects.Api>("api")
     .WithEnvironment("Jwt__Secret", jwtSecret)
     .WithEnvironment("Authentication__Google__ClientId", googleClientId)
     .WithEnvironment("EMAIL_PROVIDER", "mailpit")
@@ -38,5 +39,13 @@ builder.AddProject<Projects.Api>("api")
     .WaitFor(redis)
     .WaitFor(mailpit)
     .WithExternalHttpEndpoints();
+
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Parameters:loki-url"]))
+{
+    api.WithEnvironment("LOKI_URL", builder.AddParameter("loki-url"))
+       .WithEnvironment("LOKI_USER", builder.AddParameter("loki-user"))
+       .WithEnvironment("LOKI_TOKEN", builder.AddParameter("loki-token", secret: true))
+       .WithEnvironment("LOKI_SERVICE_NAME", builder.AddParameter("loki-service-name"));
+}
 
 builder.Build().Run();
