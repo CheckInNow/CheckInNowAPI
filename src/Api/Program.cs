@@ -21,7 +21,8 @@ try
 
     // Serilog
     builder.Host.UseSerilog((context, loggerConfiguration) =>
-        loggerConfiguration.ReadFrom.Configuration(context.Configuration));
+        loggerConfiguration.ReadFrom.Configuration(context.Configuration),
+        writeToProviders: true);
 
     // Aspire-managed PostgreSQL
     builder.AddNpgsqlDbContext<AppDbContext>("db");
@@ -95,6 +96,9 @@ try
 
     var app = builder.Build();
 
+    // Request logging must wrap the exception handler to log the real status code (e.g. 400 for validation errors)
+    app.UseSerilogRequestLogging();
+
     // Global exception handler
     app.UseExceptionHandler();
     app.UseCors();
@@ -115,8 +119,6 @@ try
 
     app.UseRateLimiter();
 
-    app.UseSerilogRequestLogging();
-
     // Map endpoints
     app.MapIdentityEndpoints();
     app.MapConferenceEndpoints();
@@ -125,6 +127,7 @@ try
     app.MapSpeakerEndpoints();
     app.MapSessionEndpoints();
     app.MapAdminUserEndpoints();
+    app.MapAdminLogEndpoints();
     app.MapCheckInEndpoints();
     app.MapConferencePlanEndpoints();
 
