@@ -18,7 +18,7 @@ public sealed class GetSpeakersQueryHandler(IAppDbContext dbContext) : IQueryHan
         }
 
         var speakers = await dbContext.Speakers
-            .Where(s => s.ConferenceId == query.ConferenceId)
+            .Where(s => s.ConferenceId == query.ConferenceId && s.DeletedAt == null)
             .OrderBy(s => s.LastName)
             .ThenBy(s => s.FirstName)
             .Select(s => new SpeakerResponse(s.Id, s.FirstName, s.LastName, s.Bio))

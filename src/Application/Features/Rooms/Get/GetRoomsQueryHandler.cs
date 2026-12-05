@@ -18,7 +18,7 @@ public sealed class GetRoomsQueryHandler(IAppDbContext dbContext) : IQueryHandle
         }
 
         var rooms = await dbContext.Rooms
-            .Where(r => r.ConferenceId == query.ConferenceId)
+            .Where(r => r.ConferenceId == query.ConferenceId && r.DeletedAt == null)
             .OrderBy(r => r.Name)
             .Select(r => new RoomResponse(r.Id, r.Name, r.Capacity))
             .ToListAsync(cancellationToken);
