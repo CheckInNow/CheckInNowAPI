@@ -127,6 +127,24 @@ public sealed class CreateRoomCommandHandlerTests
         dbContext.Rooms.Should().HaveCount(2);
     }
 
+    [Fact]
+    public async Task Handle_Should_Allow_Name_Of_A_Deleted_Room()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        dbContext.Rooms.Add(new Room { ConferenceId = conference.Id, Name = "Room A", DeletedAt = DateTimeOffset.UtcNow });
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new CreateRoomCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(new CreateRoomCommand(conference.Id, "Room A", null), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        dbContext.Rooms.Should().HaveCount(2);
+    }
+
     private static async Task<Conference> SeedConferenceAsync(AppDbContext dbContext)
     {
         var conference = new Conference

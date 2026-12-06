@@ -80,6 +80,26 @@ public sealed class GetSpeakersQueryHandlerTests
         result.Error!.Type.Should().Be(ErrorType.NotFound);
     }
 
+    [Fact]
+    public async Task Handle_Should_Not_Return_Deleted_Speakers()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        dbContext.Speakers.AddRange(
+            new Speaker { ConferenceId = conference.Id, FirstName = "Jan", LastName = "Active" },
+            new Speaker { ConferenceId = conference.Id, FirstName = "Anna", LastName = "Deleted", DeletedAt = DateTimeOffset.UtcNow });
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new GetSpeakersQueryHandler(dbContext);
+
+        // Act
+        var result = await handler.Handle(new GetSpeakersQuery(conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Select(s => s.LastName).Should().Equal("Active");
+    }
+
     private static async Task<Conference> SeedConferenceAsync(AppDbContext dbContext)
     {
         var conference = new Conference
