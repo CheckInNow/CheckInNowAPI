@@ -301,6 +301,44 @@ public sealed class CreateSessionCommandHandlerTests
         result.Error!.Code.Should().Be("Session.SpeakerBusy");
     }
 
+    [Fact]
+    public async Task Handle_Should_Return_NotFound_When_Room_Is_Deleted()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var (conference, room, speaker) = await SeedAsync(dbContext);
+        room.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Room.NotFound");
+        dbContext.Sessions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Handle_Should_Return_NotFound_When_Speaker_Is_Deleted()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var (conference, room, speaker) = await SeedAsync(dbContext);
+        speaker.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Speaker.NotFound");
+        dbContext.Sessions.Should().BeEmpty();
+    }
+
     private static CreateSessionCommand Command(Conference conference, Room room, Speaker speaker) =>
         new(conference.Id, "New session", "Description", At(10), At(11), room.Id, speaker.Id);
 

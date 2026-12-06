@@ -19,8 +19,8 @@ public sealed class CreateSessionCommandHandler(IAppDbContext context, ICurrentU
                 c.OrganizerId,
                 ConferenceStartDate = c.StartDate,
                 ConferenceEndDate = c.EndDate,
-                RoomExists = c.Rooms.Any(r => r.Id == command.RoomId),
-                SpeakerExists = c.Speakers.Any(s => s.Id == command.SpeakerId),
+                RoomExists = c.Rooms.Any(r => r.Id == command.RoomId && r.DeletedAt == null),
+                SpeakerExists = c.Speakers.Any(s => s.Id == command.SpeakerId && s.DeletedAt == null),
                 RoomBusy = c.Sessions.Any(s =>
                     s.RoomId == command.RoomId
                     && s.DeletedAt == null

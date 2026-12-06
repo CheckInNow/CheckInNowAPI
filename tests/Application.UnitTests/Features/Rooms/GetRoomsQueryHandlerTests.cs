@@ -80,6 +80,26 @@ public sealed class GetRoomsQueryHandlerTests
         result.Error!.Type.Should().Be(ErrorType.NotFound);
     }
 
+    [Fact]
+    public async Task Handle_Should_Not_Return_Deleted_Rooms()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        dbContext.Rooms.AddRange(
+            new Room { ConferenceId = conference.Id, Name = "Active" },
+            new Room { ConferenceId = conference.Id, Name = "Deleted", DeletedAt = DateTimeOffset.UtcNow });
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new GetRoomsQueryHandler(dbContext);
+
+        // Act
+        var result = await handler.Handle(new GetRoomsQuery(conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Select(r => r.Name).Should().Equal("Active");
+    }
+
     private static async Task<Conference> SeedConferenceAsync(AppDbContext dbContext)
     {
         var conference = new Conference

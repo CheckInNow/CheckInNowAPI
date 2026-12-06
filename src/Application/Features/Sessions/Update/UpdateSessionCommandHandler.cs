@@ -51,7 +51,7 @@ public sealed class UpdateSessionCommandHandler(IAppDbContext dbContext, ICurren
         if (roomChanged)
         {
             var roomExists = await dbContext.Rooms
-                .AnyAsync(r => r.Id == roomId && r.ConferenceId == session.ConferenceId, cancellationToken);
+                .AnyAsync(r => r.Id == roomId && r.ConferenceId == session.ConferenceId && r.DeletedAt == null, cancellationToken);
             if (!roomExists)
             {
                 return Result.Failure(Error.NotFound("Room.NotFound", $"Room with ID '{roomId}' was not found."));
@@ -61,7 +61,7 @@ public sealed class UpdateSessionCommandHandler(IAppDbContext dbContext, ICurren
         if (speakerChanged)
         {
             var speakerExists = await dbContext.Speakers
-                .AnyAsync(s => s.Id == speakerId && s.ConferenceId == session.ConferenceId, cancellationToken);
+                .AnyAsync(s => s.Id == speakerId && s.ConferenceId == session.ConferenceId && s.DeletedAt == null, cancellationToken);
             if (!speakerExists)
             {
                 return Result.Failure(Error.NotFound("Speaker.NotFound", $"Speaker with ID '{speakerId}' was not found."));

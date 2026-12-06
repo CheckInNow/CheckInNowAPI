@@ -312,6 +312,46 @@ public sealed class UpdateSessionCommandHandlerTests
         result.Error.Code.Should().Be("Speaker.NotFound");
     }
 
+    [Fact]
+    public async Task Handle_Should_Return_NotFound_When_Moving_To_A_Deleted_Room()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var (conference, room, _, session) = await SeedAsync(dbContext);
+        var deletedRoom = await SeedRoomAsync(dbContext, conference.Id, "Deleted");
+        deletedRoom.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new UpdateSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(Command(conference, session) with { RoomId = deletedRoom.Id }, TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Room.NotFound");
+        session.RoomId.Should().Be(room.Id);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Return_NotFound_When_Moving_To_A_Deleted_Speaker()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var (conference, _, speaker, session) = await SeedAsync(dbContext);
+        var deletedSpeaker = await SeedSpeakerAsync(dbContext, conference.Id, "Deleted", "Speaker");
+        deletedSpeaker.DeletedAt = DateTimeOffset.UtcNow;
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new UpdateSessionCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(Command(conference, session) with { SpeakerId = deletedSpeaker.Id }, TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Code.Should().Be("Speaker.NotFound");
+        session.SpeakerId.Should().Be(speaker.Id);
+    }
+
     private static UpdateSessionCommand Command(Conference conference, Session session) =>
         new(conference.Id, session.Id, null, null, null, null, null, null);
 

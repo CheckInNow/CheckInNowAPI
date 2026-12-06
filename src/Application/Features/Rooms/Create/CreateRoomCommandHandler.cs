@@ -26,7 +26,7 @@ public sealed class CreateRoomCommandHandler(IAppDbContext dbContext, ICurrentUs
         }
 
         var nameTaken = await dbContext.Rooms
-            .AnyAsync(r => r.ConferenceId == command.ConferenceId && r.Name == command.Name, cancellationToken);
+            .AnyAsync(r => r.ConferenceId == command.ConferenceId && r.DeletedAt == null && r.Name == command.Name, cancellationToken);
         if (nameTaken)
         {
             return Result.Failure<CreateRoomResponse>(

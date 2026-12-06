@@ -15,7 +15,8 @@ public sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
             .HasMaxLength(200);
 
         builder.HasIndex(r => new { r.ConferenceId, r.Name })
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("\"DeletedAt\" IS NULL");
 
         builder.HasOne(r => r.Conference)
             .WithMany(c => c.Rooms)
