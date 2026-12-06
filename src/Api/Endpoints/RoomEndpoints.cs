@@ -1,7 +1,9 @@
 using Api.Extensions;
 using Api.Requests.Rooms;
 using Application.Features.Rooms.Create;
+using Application.Features.Rooms.Delete;
 using Application.Features.Rooms.Get;
+using Application.Features.Rooms.Update;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,6 +33,27 @@ public static class RoomEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization("Organizer");
+
+        group.MapPatch("/{roomId:guid}", UpdateRoom)
+            .WithName("UpdateRoom")
+            .WithSummary("Partially update a room. Only the conference owner can do this.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .RequireAuthorization("Organizer");
+
+        group.MapDelete("/{roomId:guid}", DeleteRoom)
+            .WithName("DeleteRoom")
+            .WithSummary("Delete (soft) a room that has no sessions. Only the conference owner can do this.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .RequireAuthorization("Organizer");
     }
 
     private static async Task<IResult> GetRooms(
@@ -53,5 +76,27 @@ public static class RoomEndpoints
         return result.IsSuccess
             ? TypedResults.Created($"/api/conferences/{conferenceId}/rooms/{result.Value!.Id}", result.Value)
             : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> UpdateRoom(
+        [FromRoute] Guid conferenceId,
+        [FromRoute] Guid roomId,
+        [FromBody] UpdateRoomRequest request,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var command = new UpdateRoomCommand(conferenceId, roomId, request.Name, request.Capacity);
+        var result = await sender.Send(command, cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> DeleteRoom(
+        [FromRoute] Guid conferenceId,
+        [FromRoute] Guid roomId,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteRoomCommand(conferenceId, roomId), cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
     }
 }
