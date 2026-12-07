@@ -9,9 +9,9 @@ namespace Application.Features.Identity.Register;
 public sealed class UserRegisteredHandler(
     UserManager<ApplicationUser> userManager,
     EmailConfirmationSender confirmationSender,
-    ILogger<UserRegisteredHandler> logger) : INotificationHandler<UserRegistered>
+    ILogger<UserRegisteredHandler> logger) : INotificationHandler<UserRegisteredEvent>
 {
-    public async Task Handle(UserRegistered notification, CancellationToken cancellationToken)
+    public async Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByIdAsync(notification.UserId.ToString());
         if (user is null)

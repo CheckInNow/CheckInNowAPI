@@ -42,7 +42,7 @@ public sealed class RegisterCommandHandler(
             return Result.Failure(Error.Failure("Auth.RoleAssignmentFailed", "Failed to assign role."));
         }
 
-        await publisher.Publish(new UserRegistered(user.Id), cancellationToken);
+        await publisher.Publish(new UserRegisteredEvent(user.Id), cancellationToken);
 
         return Result.Success();
     }
