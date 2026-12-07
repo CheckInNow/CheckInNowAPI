@@ -27,6 +27,7 @@ public static class AppDbSeeder
         await SeedRoomsAsync(context, logger);
         await SeedSpeakersAsync(context, logger);
         await SeedSessionsAsync(context, logger);
+        await SeedRegistrationsAsync(context, userManager, logger);
     }
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole<Guid>> roleManager, ILogger logger)
@@ -343,6 +344,60 @@ public static class AppDbSeeder
         context.Sessions.AddRange(sessions);
         await context.SaveChangesAsync();
         logger.LogInformation("Seeded {Count} sample sessions", sessions.Count);
+    }
+
+    private static async Task SeedRegistrationsAsync(
+        AppDbContext context,
+        UserManager<ApplicationUser> userManager,
+        ILogger logger)
+    {
+        if (await context.Registrations.AnyAsync())
+        {
+            return;
+        }
+
+        var admin = await userManager.FindByEmailAsync("admin@example.dev");
+        var organizer = await userManager.FindByEmailAsync("organizer@example.dev");
+        var otherOrganizer = await userManager.FindByEmailAsync("organizer2@example.dev");
+        if (admin is null || organizer is null || otherOrganizer is null)
+        {
+            return;
+        }
+
+        var conferences = await GetSeededConferencesAsync(context);
+
+        var registrations = new List<Registration>();
+        AddRegistrations(registrations, conferences, "CheckInNow Tech Summit", admin.Id, otherOrganizer.Id);
+        AddRegistrations(registrations, conferences, "Frontend Day", admin.Id, otherOrganizer.Id);
+        AddRegistrations(registrations, conferences, "Women in Tech Meetup", otherOrganizer.Id);
+        AddRegistrations(registrations, conferences, "Data & AI Conference", admin.Id, organizer.Id);
+        AddRegistrations(registrations, conferences, "Past Conference (finished)", admin.Id, organizer.Id);
+
+        if (registrations.Count == 0)
+        {
+            return;
+        }
+
+        context.Registrations.AddRange(registrations);
+        await context.SaveChangesAsync();
+        logger.LogInformation("Seeded {Count} sample registrations", registrations.Count);
+    }
+
+    private static void AddRegistrations(
+        List<Registration> registrations,
+        Dictionary<string, Guid> conferences,
+        string conferenceName,
+        params Guid[] userIds)
+    {
+        if (!conferences.TryGetValue(conferenceName, out var conferenceId))
+        {
+            return;
+        }
+
+        foreach (var userId in userIds)
+        {
+            registrations.Add(new Registration { ConferenceId = conferenceId, UserId = userId });
+        }
     }
 
     private readonly record struct SessionSeed(
