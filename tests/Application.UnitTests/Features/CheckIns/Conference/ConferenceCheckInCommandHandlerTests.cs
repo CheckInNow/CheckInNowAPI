@@ -183,6 +183,30 @@ public sealed class ConferenceCheckInCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_Should_Check_In_Participant_When_Door_Staff_Scans_Valid_Ticket()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedRunningConferenceAsync(dbContext);
+        var staff = await SeedUserAsync(dbContext);
+        dbContext.ConferenceDoorStaff.Add(new Domain.Entities.ConferenceDoorStaff { ConferenceId = conference.Id, UserId = staff.Id });
+        var user = await SeedUserAsync(dbContext);
+        var registration = await SeedRegistrationAsync(dbContext, conference.Id, user.Id);
+        _currentUser.UserId.Returns(staff.Id);
+        var handler = new ConferenceCheckInCommandHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(
+            new ConferenceCheckInCommand(conference.Id, registration.TicketCode),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var checkIn = await dbContext.ConferenceCheckIns.SingleAsync(TestContext.Current.CancellationToken);
+        checkIn.RegistrationId.Should().Be(registration.Id);
+    }
+
+    [Fact]
     public async Task Handle_Should_Return_Forbidden_When_Current_User_Is_Not_The_Organizer()
     {
         // Arrange
