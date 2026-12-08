@@ -54,7 +54,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     restart: always
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     healthcheck:
