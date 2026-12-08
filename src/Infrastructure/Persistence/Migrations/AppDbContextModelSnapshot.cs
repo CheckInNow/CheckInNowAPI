@@ -182,6 +182,40 @@ namespace Infrastructure.Migrations
                     b.ToTable("ConferenceCheckIns");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ConferenceDoorStaff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConferenceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ConferenceId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ConferenceDoorStaff");
+                });
+
             modelBuilder.Entity("Domain.Entities.FavouriteSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -555,6 +589,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Registration");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ConferenceDoorStaff", b =>
+                {
+                    b.HasOne("Domain.Entities.Conference", "Conference")
+                        .WithMany("DoorStaff")
+                        .HasForeignKey("ConferenceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conference");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.FavouriteSession", b =>
                 {
                     b.HasOne("Domain.Entities.Session", "Session")
@@ -721,6 +774,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Conference", b =>
                 {
+                    b.Navigation("DoorStaff");
+
                     b.Navigation("Registrations");
 
                     b.Navigation("Rooms");

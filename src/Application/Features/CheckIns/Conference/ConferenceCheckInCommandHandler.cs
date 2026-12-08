@@ -20,7 +20,8 @@ public sealed class ConferenceCheckInCommandHandler(IAppDbContext context, ICurr
                 RegistrationId = r.Id,
                 FullName = r.User.FirstName + " " + r.User.LastName,
                 IsAlreadyScanned = context.ConferenceCheckIns.Any(c => c.RegistrationId == r.Id),
-                IsUserScanningAllowed = r.Conference.OrganizerId == currentUser.UserId,
+                IsUserScanningAllowed = r.Conference.OrganizerId == currentUser.UserId ||
+                        r.Conference.DoorStaff.Any(ds => ds.UserId == currentUser.UserId),
                 IsConferenceStarted = r.Conference.StartDate < DateTimeOffset.UtcNow,
                 IsConferenceEnded = r.Conference.EndDate < DateTimeOffset.UtcNow
             }).FirstOrDefaultAsync(cancellationToken);

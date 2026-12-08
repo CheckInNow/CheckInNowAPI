@@ -129,6 +129,7 @@ try
     app.MapAdminUserEndpoints();
     app.MapAdminLogEndpoints();
     app.MapCheckInEndpoints();
+    app.MapDoorStaffEndpoints();
     app.MapConferencePlanEndpoints();
 
     // Aspire default endpoints (health, alive)

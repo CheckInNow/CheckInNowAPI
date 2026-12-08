@@ -52,6 +52,33 @@ public sealed class SessionCheckInCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_Should_Check_In_Participant_When_Door_Staff_Scans_Valid_Ticket()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedRunningConferenceAsync(dbContext);
+        var staff = await SeedUserAsync(dbContext);
+        dbContext.ConferenceDoorStaff.Add(new Domain.Entities.ConferenceDoorStaff { ConferenceId = conference.Id, UserId = staff.Id });
+        var user = await SeedUserAsync(dbContext);
+        var registration = await SeedRegistrationAsync(dbContext, conference.Id, user.Id);
+        _currentUser.UserId.Returns(staff.Id);
+        var handler = new SessionCheckInCommandHandler(dbContext, _currentUser);
+        var now = DateTimeOffset.UtcNow;
+        var session = conference.Sessions.First(s => s.StartTime < now && s.EndTime > now);
+
+        // Act
+        var result = await handler.Handle(
+            new SessionCheckInCommand(conference.Id, session.Id, registration.TicketCode),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        var checkIn = await dbContext.SessionCheckIns.SingleAsync(TestContext.Current.CancellationToken);
+        checkIn.RegistrationId.Should().Be(registration.Id);
+        checkIn.SessionId.Should().Be(session.Id);
+    }
+
+    [Fact]
     public async Task Handle_Should_Return_Conflict_When_Session_Has_Ended()
     {
         // Arrange

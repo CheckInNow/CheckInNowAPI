@@ -23,7 +23,8 @@ public sealed class SessionCheckInCommandHandler(IAppDbContext context, ICurrent
                 RegistrationId = r.Id,
                 FullName = r.User.FirstName + " " + r.User.LastName,
                 IsAlreadyScanned = context.SessionCheckIns.Any(s => s.SessionId == request.SessionId && s.RegistrationId == r.Id),
-                IsUserScanningAllowed = r.Conference.OrganizerId == currentUser.UserId,
+                IsUserScanningAllowed = r.Conference.OrganizerId == currentUser.UserId ||
+                        r.Conference.DoorStaff.Any(ds => ds.UserId == currentUser.UserId),
                 IsSessionStarted = r.Conference.Sessions.Any(s => s.StartTime < now && s.Id == request.SessionId),
                 IsSessionEnded = r.Conference.Sessions.Any(s => s.EndTime < now && s.Id == request.SessionId),
                 HasConferenceCheckIn = context.ConferenceCheckIns.Any(c => c.RegistrationId == r.Id),
