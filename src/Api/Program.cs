@@ -89,6 +89,24 @@ try
                     Window = TimeSpan.FromMinutes(15),
                     QueueLimit = 0
                 }));
+        options.AddPolicy(RateLimitPolicies.ForgotPassword, httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
+                    Window = TimeSpan.FromMinutes(15),
+                    QueueLimit = 0
+                }));
+        options.AddPolicy(RateLimitPolicies.ResetPassword, httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(15),
+                    QueueLimit = 0
+                }));
     });
 
     // ProblemDetails
