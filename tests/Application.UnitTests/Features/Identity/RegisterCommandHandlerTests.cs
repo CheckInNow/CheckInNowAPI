@@ -102,7 +102,7 @@ public sealed class RegisterCommandHandlerTests
         // Assert
         result.IsSuccess.Should().BeTrue();
         await _publisher.Received(1).Publish(
-            Arg.Is<UserRegistered>(e => e.UserId == userId),
+            Arg.Is<UserRegisteredEvent>(e => e.UserId == userId),
             Arg.Any<CancellationToken>());
     }
 
@@ -116,7 +116,7 @@ public sealed class RegisterCommandHandlerTests
         await _handler.Handle(Command, TestContext.Current.CancellationToken);
 
         // Assert
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegistered>(), Arg.Any<CancellationToken>());
+        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegisteredEvent>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class RegisterCommandHandlerTests
         await _handler.Handle(Command, TestContext.Current.CancellationToken);
 
         // Assert
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegistered>(), Arg.Any<CancellationToken>());
+        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegisteredEvent>(), Arg.Any<CancellationToken>());
     }
 
     private static UserManager<ApplicationUser> CreateUserManager()

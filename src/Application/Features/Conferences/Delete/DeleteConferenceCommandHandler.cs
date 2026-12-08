@@ -2,10 +2,11 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
 using Domain.Common;
+using MediatR;
 
 namespace Application.Features.Conferences.Delete;
 
-public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, IPublisher publisher)
     : ICommandHandler<DeleteConferenceCommand>
 {
     public async Task<Result> Handle(DeleteConferenceCommand command, CancellationToken cancellationToken = default)
@@ -21,10 +22,18 @@ public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICur
             return Result.Failure(Error.Forbidden("Conference.Forbidden", "Only the owner can delete this conference."));
         }
 
+        var now = DateTimeOffset.UtcNow;
+
         // Soft delete
-        conference.DeletedAt = DateTimeOffset.UtcNow;
+        conference.DeletedAt = now;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (conference.EndDate > now)
+        {
+            await publisher.Publish(new ConferenceCancelledEvent(conference.Id), cancellationToken);
+        }
+
         return Result.Success();
     }
 }

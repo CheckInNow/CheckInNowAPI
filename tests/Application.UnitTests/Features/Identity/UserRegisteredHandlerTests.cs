@@ -45,7 +45,7 @@ public sealed class UserRegisteredHandlerTests
     public async Task Handle_Should_Send_Confirmation_Email_With_Link()
     {
         // Act
-        await _handler.Handle(new UserRegistered(_user.Id), TestContext.Current.CancellationToken);
+        await _handler.Handle(new UserRegisteredEvent(_user.Id), TestContext.Current.CancellationToken);
 
         // Assert
         await _emailSender.Received(1).SendEmailAsync(
@@ -59,7 +59,7 @@ public sealed class UserRegisteredHandlerTests
     public async Task Handle_Should_Build_Link_With_Url_Encoded_Token()
     {
         // Act
-        await _handler.Handle(new UserRegistered(_user.Id), TestContext.Current.CancellationToken);
+        await _handler.Handle(new UserRegisteredEvent(_user.Id), TestContext.Current.CancellationToken);
 
         // Assert
         _linkBuilder.Received(1).BuildFrontendLink(
@@ -76,7 +76,7 @@ public sealed class UserRegisteredHandlerTests
         _userManager.FindByIdAsync(Arg.Any<string>()).ReturnsNull();
 
         // Act
-        await _handler.Handle(new UserRegistered(Guid.NewGuid()), TestContext.Current.CancellationToken);
+        await _handler.Handle(new UserRegisteredEvent(Guid.NewGuid()), TestContext.Current.CancellationToken);
 
         // Assert
         await _emailSender.DidNotReceive().SendEmailAsync(
@@ -91,7 +91,7 @@ public sealed class UserRegisteredHandlerTests
             .ThrowsAsync(new InvalidOperationException("SMTP down"));
 
         // Act
-        var act = () => _handler.Handle(new UserRegistered(_user.Id), TestContext.Current.CancellationToken);
+        var act = () => _handler.Handle(new UserRegisteredEvent(_user.Id), TestContext.Current.CancellationToken);
 
         // Assert
         await act.Should().NotThrowAsync();

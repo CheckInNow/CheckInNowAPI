@@ -4,6 +4,7 @@ using Domain.Common;
 using Domain.Entities;
 using FluentAssertions;
 using Infrastructure.Persistence;
+using MediatR;
 using NSubstitute;
 
 namespace Application.UnitTests.Features.Conferences;
@@ -13,6 +14,7 @@ public sealed class DeleteConferenceCommandHandlerTests
     private static readonly Guid OwnerId = Guid.NewGuid();
 
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
+    private readonly IPublisher _publisher = Substitute.For<IPublisher>();
 
     public DeleteConferenceCommandHandlerTests()
     {
@@ -25,7 +27,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -37,13 +39,50 @@ public sealed class DeleteConferenceCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_Should_Publish_ConferenceCancelledEvent_For_Active_Conference()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+
+        // Act
+        var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        await _publisher.Received(1).Publish(
+            Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == conference.Id), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_Should_Not_Publish_ConferenceCancelledEvent_For_Finished_Conference()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        conference.StartDate = DateTimeOffset.UtcNow.AddDays(-3);
+        conference.EndDate = DateTimeOffset.UtcNow.AddDays(-2);
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+
+        // Act
+        var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        conference.DeletedAt.Should().NotBeNull();
+        await _publisher.DidNotReceive().Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Handle_Should_Return_Forbidden_When_Current_User_Is_Not_The_Owner()
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -52,6 +91,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
         dbContext.Conferences.Single().DeletedAt.Should().BeNull();
+        await _publisher.DidNotReceive().Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -59,7 +99,7 @@ public sealed class DeleteConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -77,7 +117,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow.AddDays(-1);
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
