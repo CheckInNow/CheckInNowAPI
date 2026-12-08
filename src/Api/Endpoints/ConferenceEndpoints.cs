@@ -6,6 +6,7 @@ using Application.Features.Conferences.Delete;
 using Application.Features.Conferences.Get;
 using Application.Features.Conferences.GetAll;
 using Application.Features.Conferences.GetMy;
+using Application.Features.Conferences.GetStaffed;
 using Application.Features.Conferences.Update;
 using Domain.Common;
 using MediatR;
@@ -37,6 +38,15 @@ public static class ConferenceEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .RequireAuthorization("Organizer");
+
+        group.MapGet("/staffed", GetStaffedConferences)
+            .WithName("GetStaffedConferences")
+            .WithSummary("Get paginated conferences where the current user is door staff.")
+            .WithDescription("Optional `status` filter: `upcoming` (end date in the future, includes ongoing; ordered by start date ascending) or `past` (already ended; ordered by start date descending). When omitted, all such conferences are returned.")
+            .Produces<PagedResult<ConferenceListItemResponse>>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireAuthorization();
 
         group.MapGet("/{id:guid}", GetConferenceById)
             .WithName("GetConferenceById")
@@ -129,6 +139,15 @@ public static class ConferenceEndpoints
 
     private static async Task<IResult> GetMyConferences(
         [AsParameters] GetMyConferencesQuery query,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(query, cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> GetStaffedConferences(
+        [AsParameters] GetStaffedConferencesQuery query,
         [FromServices] ISender sender,
         CancellationToken cancellationToken)
     {
