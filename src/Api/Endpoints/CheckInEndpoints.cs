@@ -23,7 +23,7 @@ public static class CheckInEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
-            .RequireAuthorization("Organizer");
+            .RequireAuthorization();
 
         var sessionGroup = app.MapGroup("/api/conferences/{conferenceId:guid}/sessions/{sessionId:guid}/check-ins")
             .WithTags("CheckIns");
@@ -37,7 +37,7 @@ public static class CheckInEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
-            .RequireAuthorization("Organizer");
+            .RequireAuthorization();
     }
 
     private static async Task<IResult> CheckInConference(
