@@ -1,11 +1,13 @@
 using Api.Extensions;
 using Application.Features.Identity.ConfirmEmail;
+using Application.Features.Identity.ForgotPassword;
 using Application.Features.Identity.Login;
 using Application.Features.Identity.Login.GoogleLogin;
 using Application.Features.Identity.Logout;
 using Application.Features.Identity.RefreshToken;
 using Application.Features.Identity.Register;
 using Application.Features.Identity.ResendVerification;
+using Application.Features.Identity.ResetPassword;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -53,6 +55,40 @@ public static class IdentityEndpoints
             .RequireRateLimiting(RateLimitPolicies.ResendVerification)
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status429TooManyRequests);
+
+        group.MapPost("/forgot-password", ForgotPassword)
+            .WithName("ForgotPassword")
+            .WithSummary("Send a password reset link; always returns 204, whether or not the account exists")
+            .RequireRateLimiting(RateLimitPolicies.ForgotPassword)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status429TooManyRequests);
+
+        group.MapPost("/reset-password", ResetPassword)
+            .WithName("ResetPassword")
+            .WithSummary("Set a new password with the token from the password reset link")
+            .RequireRateLimiting(RateLimitPolicies.ResetPassword)
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status429TooManyRequests);
+    }
+
+    private static async Task<IResult> ForgotPassword(
+        [FromBody] ForgotPasswordCommand command,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> ResetPassword(
+        [FromBody] ResetPasswordCommand command,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
     }
 
     private static async Task<IResult> ConfirmEmail(
