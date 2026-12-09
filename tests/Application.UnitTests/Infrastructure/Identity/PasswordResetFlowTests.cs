@@ -87,8 +87,8 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
         return user;
     }
 
-    // Requests a reset and returns the (email, token) the frontend would read from the emailed link.
-    private async Task<(string Email, string Token)> RequestResetAndReadLinkAsync(string email)
+    // Requests a reset and returns the (userId, token) the frontend would read from the emailed link.
+    private async Task<(Guid UserId, string Token)> RequestResetAndReadLinkAsync(string email)
     {
         var result = await CreateForgotHandler().Handle(new ForgotPasswordCommand(email), TestContext.Current.CancellationToken);
         result.IsSuccess.Should().BeTrue();
@@ -97,7 +97,7 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
         mail.Receiver.Should().Be(email);
         var link = mail.Text.Split('\n').Single(line => line.StartsWith("https://frontend.test/reset-password?"));
         var query = QueryHelpers.ParseQuery(new Uri(link).Query);
-        return (query["email"].ToString(), query["token"].ToString());
+        return (Guid.Parse(query["userId"].ToString()), query["token"].ToString());
     }
 
     [Fact]
@@ -123,17 +123,17 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
         var oldSession = await tokenService.GenerateTokenAsync(user, TestContext.Current.CancellationToken);
 
         // Act: request reset, open the link, set a new password
-        var (email, token) = await RequestResetAndReadLinkAsync(user.Email!);
+        var (userId, token) = await RequestResetAndReadLinkAsync(user.Email!);
         var reset = await CreateResetHandler().Handle(
-            new ResetPasswordCommand(email, token, NewPassword), TestContext.Current.CancellationToken);
+            new ResetPasswordCommand(userId, token, NewPassword), TestContext.Current.CancellationToken);
 
         // Assert
         reset.IsSuccess.Should().BeTrue();
 
         var login = new LoginCommandHandler(_userManager, tokenService);
-        (await login.Handle(new LoginCommand(email, NewPassword), TestContext.Current.CancellationToken))
+        (await login.Handle(new LoginCommand(user.Email!, NewPassword), TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
-        (await login.Handle(new LoginCommand(email, OldPassword), TestContext.Current.CancellationToken))
+        (await login.Handle(new LoginCommand(user.Email!, OldPassword), TestContext.Current.CancellationToken))
             .IsFailure.Should().BeTrue();
 
         var refreshOld = () => tokenService.RefreshTokenAsync(
@@ -148,10 +148,10 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
         var user = await CreateUserAsync(OldPassword);
         var tokenService = _scope.ServiceProvider.GetRequiredService<ITokenService>();
         var oldSession = await tokenService.GenerateTokenAsync(user, TestContext.Current.CancellationToken);
-        var (email, token) = await RequestResetAndReadLinkAsync(user.Email!);
+        var (userId, token) = await RequestResetAndReadLinkAsync(user.Email!);
 
         // Act
-        await CreateResetHandler().Handle(new ResetPasswordCommand(email, token, NewPassword), TestContext.Current.CancellationToken);
+        await CreateResetHandler().Handle(new ResetPasswordCommand(userId, token, NewPassword), TestContext.Current.CancellationToken);
 
         // Assert: read in a fresh scope so the stored state is checked, not the tracked entity
         await using var verifyScope = _provider.CreateAsyncScope();
@@ -170,13 +170,13 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
     {
         // Arrange
         var user = await CreateUserAsync(OldPassword);
-        var (email, token) = await RequestResetAndReadLinkAsync(user.Email!);
-        (await CreateResetHandler().Handle(new ResetPasswordCommand(email, token, NewPassword), TestContext.Current.CancellationToken))
+        var (userId, token) = await RequestResetAndReadLinkAsync(user.Email!);
+        (await CreateResetHandler().Handle(new ResetPasswordCommand(userId, token, NewPassword), TestContext.Current.CancellationToken))
             .IsSuccess.Should().BeTrue();
 
         // Act
         var second = await CreateResetHandler().Handle(
-            new ResetPasswordCommand(email, token, "AnotherPassword1"), TestContext.Current.CancellationToken);
+            new ResetPasswordCommand(userId, token, "AnotherPassword1"), TestContext.Current.CancellationToken);
 
         // Assert
         second.IsFailure.Should().BeTrue();
@@ -190,11 +190,11 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
         // Arrange: e.g. an account created with Google
         var user = await CreateUserAsync(password: null);
         (await _userManager.HasPasswordAsync(user)).Should().BeFalse();
-        var (email, token) = await RequestResetAndReadLinkAsync(user.Email!);
+        var (userId, token) = await RequestResetAndReadLinkAsync(user.Email!);
 
         // Act
         var result = await CreateResetHandler().Handle(
-            new ResetPasswordCommand(email, token, NewPassword), TestContext.Current.CancellationToken);
+            new ResetPasswordCommand(userId, token, NewPassword), TestContext.Current.CancellationToken);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -211,7 +211,7 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
 
         // Act
         var result = await CreateResetHandler().Handle(
-            new ResetPasswordCommand(user.Email!, encoded, NewPassword), TestContext.Current.CancellationToken);
+            new ResetPasswordCommand(user.Id, encoded, NewPassword), TestContext.Current.CancellationToken);
 
         // Assert
         result.IsFailure.Should().BeTrue();
@@ -224,14 +224,14 @@ public sealed class PasswordResetFlowTests : IAsyncDisposable
     {
         // Arrange
         var user = await CreateUserAsync(OldPassword);
-        var (email, token) = await RequestResetAndReadLinkAsync(user.Email!);
+        var (userId, token) = await RequestResetAndReadLinkAsync(user.Email!);
         user.LockoutEnabled = true;
         user.LockoutEnd = DateTimeOffset.MaxValue;
         await _userManager.UpdateAsync(user);
 
         // Act
         var result = await CreateResetHandler().Handle(
-            new ResetPasswordCommand(email, token, NewPassword), TestContext.Current.CancellationToken);
+            new ResetPasswordCommand(userId, token, NewPassword), TestContext.Current.CancellationToken);
 
         // Assert
         result.IsFailure.Should().BeTrue();

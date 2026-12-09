@@ -44,32 +44,6 @@ public sealed class FrontendLinkBuilderTests
     }
 
     [Fact]
-    public void BuildFrontendLinkForEmail_Should_Return_Link_With_Escaped_Email_And_Token()
-    {
-        // Arrange
-        var builder = CreateBuilder("https://checkinnow.test/");
-
-        // Act
-        var link = builder.BuildFrontendLinkForEmail("reset-password", "jan+test@example.com", "abc_-123");
-
-        // Assert
-        link.Should().Be("https://checkinnow.test/reset-password?email=jan%2Btest%40example.com&token=abc_-123");
-    }
-
-    [Fact]
-    public void BuildFrontendLinkForEmail_Should_Throw_When_Frontend_Url_Is_Not_Configured()
-    {
-        // Arrange
-        var builder = CreateBuilder(null);
-
-        // Act
-        var act = () => builder.BuildFrontendLinkForEmail("reset-password", "jan@example.com", "token");
-
-        // Assert
-        act.Should().Throw<InvalidOperationException>();
-    }
-
-    [Fact]
     public void BuildFrontendLink_Should_Throw_When_Frontend_Url_Is_Not_Configured()
     {
         // Arrange

@@ -14,7 +14,7 @@ public sealed class ResetPasswordCommandHandler(UserManager<ApplicationUser> use
 
     public async Task<Result> Handle(ResetPasswordCommand command, CancellationToken cancellationToken = default)
     {
-        var user = await userManager.FindByEmailAsync(command.Email);
+        var user = await userManager.FindByIdAsync(command.UserId.ToString());
 
         // Unknown and banned accounts get the same error as a bad token, so nothing about the account is revealed.
         if (user is null || user.LockoutEnd == DateTimeOffset.MaxValue)

@@ -20,7 +20,6 @@ public sealed class ForgotPasswordCommandHandler(
 
     public async Task<Result> Handle(ForgotPasswordCommand command, CancellationToken cancellationToken = default)
     {
-        // Always succeeds so the endpoint does not reveal whether an account exists.
         var user = await userManager.FindByEmailAsync(command.Email);
         if (user is null || user.LockoutEnd == DateTimeOffset.MaxValue)
         {
@@ -44,7 +43,7 @@ public sealed class ForgotPasswordCommandHandler(
     {
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
-        var link = linkBuilder.BuildFrontendLinkForEmail(ResetPasswordAction, user.Email!, encodedToken);
+        var link = linkBuilder.BuildFrontendLink(ResetPasswordAction, user.Id, encodedToken);
 
         const string subject = "Reset your password - CheckInNow";
         var text = $"Hi {user.FirstName},\n\nWe received a request to reset your password. Set a new password by opening this link:\n{link}\n\nThe link expires in 1 hour. If you did not request a password reset, you can ignore this email.";

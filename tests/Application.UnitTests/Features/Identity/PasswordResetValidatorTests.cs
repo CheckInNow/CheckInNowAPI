@@ -24,20 +24,19 @@ public sealed class PasswordResetValidatorTests
     public void ResetPasswordValidator_Should_Accept_Valid_Command()
     {
         new ResetPasswordValidator()
-            .Validate(new ResetPasswordCommand("jan@example.com", "token", "Password1"))
+            .Validate(new ResetPasswordCommand(Guid.NewGuid(), "token", "Password1"))
             .IsValid.Should().BeTrue();
     }
 
     [Theory]
-    [InlineData("", "token", "Password1")]
-    [InlineData("not-an-email", "token", "Password1")]
-    [InlineData("jan@example.com", "", "Password1")]
-    [InlineData("jan@example.com", "token", "")]
-    [InlineData("jan@example.com", "token", "Pa1")]
-    public void ResetPasswordValidator_Should_Reject_Invalid_Command(string email, string token, string password)
+    [InlineData(false, "token", "Password1")]
+    [InlineData(true, "", "Password1")]
+    [InlineData(true, "token", "")]
+    [InlineData(true, "token", "Pa1")]
+    public void ResetPasswordValidator_Should_Reject_Invalid_Command(bool hasUserId, string token, string password)
     {
         new ResetPasswordValidator()
-            .Validate(new ResetPasswordCommand(email, token, password))
+            .Validate(new ResetPasswordCommand(hasUserId ? Guid.NewGuid() : Guid.Empty, token, password))
             .IsValid.Should().BeFalse();
     }
 }

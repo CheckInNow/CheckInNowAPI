@@ -35,8 +35,8 @@ public sealed class ForgotPasswordCommandHandlerTests
 
         _userManager.FindByEmailAsync(_user.Email!).Returns(_user);
         _userManager.GeneratePasswordResetTokenAsync(_user).Returns(RawToken);
-        _linkBuilder.BuildFrontendLinkForEmail(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
-            .Returns("http://frontend/reset-password?email=jan&token=t");
+        _linkBuilder.BuildFrontendLink(Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<string>())
+            .Returns("http://frontend/reset-password?userId=1&token=t");
     }
 
     [Fact]
@@ -47,12 +47,12 @@ public sealed class ForgotPasswordCommandHandlerTests
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        _linkBuilder.Received(1).BuildFrontendLinkForEmail(
-            ForgotPasswordCommandHandler.ResetPasswordAction, _user.Email!, IdentityTestHelpers.Encode(RawToken));
+        _linkBuilder.Received(1).BuildFrontendLink(
+            ForgotPasswordCommandHandler.ResetPasswordAction, _user.Id, IdentityTestHelpers.Encode(RawToken));
         await _emailSender.Received(1).SendEmailAsync(
             _user.Email!,
             Arg.Any<string>(),
-            Arg.Is<string>(text => text.Contains("http://frontend/reset-password?email=jan&token=t")),
+            Arg.Is<string>(text => text.Contains("http://frontend/reset-password?userId=1&token=t")),
             Arg.Any<string>());
     }
 

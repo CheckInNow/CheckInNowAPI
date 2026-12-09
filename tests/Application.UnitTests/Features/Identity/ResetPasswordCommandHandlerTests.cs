@@ -27,7 +27,7 @@ public sealed class ResetPasswordCommandHandlerTests
     {
         _handler = new ResetPasswordCommandHandler(_userManager);
 
-        _userManager.FindByEmailAsync(_user.Email!).Returns(_user);
+        _userManager.FindByIdAsync(_user.Id.ToString()).Returns(_user);
         _userManager.VerifyUserTokenAsync(
                 Arg.Any<ApplicationUser>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
             .Returns(true);
@@ -36,7 +36,7 @@ public sealed class ResetPasswordCommandHandlerTests
     }
 
     private ResetPasswordCommand ValidCommand() =>
-        new(_user.Email!, IdentityTestHelpers.Encode(RawToken), NewPassword);
+        new(_user.Id, IdentityTestHelpers.Encode(RawToken), NewPassword);
 
     [Fact]
     public async Task Handle_Should_Decode_Token_And_Reset_Password()
@@ -129,7 +129,7 @@ public sealed class ResetPasswordCommandHandlerTests
     public async Task Handle_Should_Fail_When_User_Not_Found()
     {
         // Arrange
-        _userManager.FindByEmailAsync(Arg.Any<string>()).ReturnsNull();
+        _userManager.FindByIdAsync(Arg.Any<string>()).ReturnsNull();
 
         // Act
         var result = await _handler.Handle(ValidCommand(), TestContext.Current.CancellationToken);
@@ -144,7 +144,7 @@ public sealed class ResetPasswordCommandHandlerTests
     {
         // Act
         var result = await _handler.Handle(
-            new ResetPasswordCommand(_user.Email!, "not*base64", NewPassword),
+            new ResetPasswordCommand(_user.Id, "not*base64", NewPassword),
             TestContext.Current.CancellationToken);
 
         // Assert

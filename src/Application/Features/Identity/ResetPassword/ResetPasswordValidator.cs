@@ -6,9 +6,8 @@ public sealed class ResetPasswordValidator : AbstractValidator<ResetPasswordComm
 {
     public ResetPasswordValidator()
     {
-        RuleFor(x => x.Email)
-            .NotEmpty()
-            .EmailAddress();
+        RuleFor(x => x.UserId)
+            .NotEmpty();
 
         RuleFor(x => x.Token)
             .NotEmpty();
