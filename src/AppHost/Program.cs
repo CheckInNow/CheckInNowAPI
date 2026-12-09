@@ -48,4 +48,9 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["Parameters:loki-url"]))
        .WithEnvironment("LOKI_SERVICE_NAME", builder.AddParameter("loki-service-name"));
 }
 
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Parameters:dataprotection-keyvault-key-id"]))
+{
+    api.WithEnvironment("DataProtection__KeyVaultKeyId", builder.AddParameter("dataprotection-keyvault-key-id"));
+}
+
 builder.Build().Run();

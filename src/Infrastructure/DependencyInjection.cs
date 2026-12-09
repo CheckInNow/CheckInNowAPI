@@ -6,6 +6,7 @@ using Application.Abstractions.Identity;
 using Application.Abstractions.Logs;
 using Application.Abstractions.OAuth;
 using Application.Abstractions.Shared;
+using Azure.Identity;
 using Domain.Constants;
 using Domain.Entities;
 using Infrastructure.BackgroundServices;
@@ -16,6 +17,7 @@ using Infrastructure.OAuth;
 using Infrastructure.Persistence;
 using Infrastructure.Shared;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +35,7 @@ public static class DependencyInjection
         services.AddCachingServices();
         services.AddEmail(configuration);
         services.AddLogReader();
+        services.AddDataProtectionKeys(configuration);
 
         return services;
     }
@@ -125,5 +128,18 @@ public static class DependencyInjection
     private static void AddLogReader(this IServiceCollection services)
     {
         services.AddHttpClient<ILogReader, LokiLogReader>(client => client.Timeout = TimeSpan.FromSeconds(15));
+    }
+
+    private static void AddDataProtectionKeys(this IServiceCollection services, IConfiguration configuration)
+    {
+        var dataProtection = services.AddDataProtection()
+            .SetApplicationName("CheckInNow")
+            .PersistKeysToDbContext<AppDbContext>();
+
+        var keyVaultKeyId = configuration["DataProtection:KeyVaultKeyId"];
+        if (!string.IsNullOrWhiteSpace(keyVaultKeyId))
+        {
+            dataProtection.ProtectKeysWithAzureKeyVault(new Uri(keyVaultKeyId), new DefaultAzureCredential());
+        }
     }
 }
