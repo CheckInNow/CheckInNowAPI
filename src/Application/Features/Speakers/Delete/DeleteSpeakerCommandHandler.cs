@@ -27,7 +27,7 @@ public sealed class DeleteSpeakerCommandHandler(IAppDbContext dbContext, ICurren
         {
             return Result.Failure(Error.Forbidden("Conference.Forbidden", "Only the owner can delete speakers of this conference."));
         }
-           
+
         var hasSessions = await dbContext.Sessions
             .AnyAsync(s => s.SpeakerId == speaker.Id && s.DeletedAt == null, cancellationToken);
         if (hasSessions)

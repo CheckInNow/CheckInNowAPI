@@ -32,12 +32,12 @@ public sealed class BanUserCommandHandler(
             return Result.Failure(Error.Conflict("User.AlreadyBanned", "The user is already banned."));
         }
 
-        
+
         user.LockoutEnabled = true;
         user.LockoutEnd = DateTimeOffset.MaxValue;
         user.AccessFailedCount = 0;
 
-        
+
         user.RefreshToken = null;
         user.RefreshTokenExpiryTime = null;
 
