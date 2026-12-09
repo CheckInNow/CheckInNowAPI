@@ -1,4 +1,5 @@
 using Api.Extensions;
+using Application.Abstractions.Identity;
 using Application.Features.Identity.ConfirmEmail;
 using Application.Features.Identity.ForgotPassword;
 using Application.Features.Identity.Login;
@@ -30,7 +31,16 @@ public static class IdentityEndpoints
 
         group.MapPost("/google", LoginGoogle)
             .WithName("LoginGoogle")
-            .WithSummary("Login with Google");
+            .WithSummary("Login with Google")
+            .WithDescription("`idToken` is the Google ID token (a JWT) that Google Identity Services " +
+            "returns to the frontend, e.g. `credential` from the Sign in with Google button or the " +
+            "`GoogleLogin` component of @react-oauth/google. An OAuth access token " +
+            "(e.g. from `useGoogleLogin` in the default implicit flow) is not accepted. " +
+            "The token must be issued for this app's Google client ID. On the first login a new account " +
+            "is created; an existing account with a confirmed email is linked to the Google login.")
+            .Produces<TokenResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         group.MapPost("/refresh", Refresh)
             .WithName("RefreshToken")
