@@ -2,6 +2,7 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
 using Domain.Common;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.Update;
 
@@ -26,6 +27,16 @@ public sealed class UpdateConferenceCommandHandler(IAppDbContext dbContext, ICur
         if (startDate > endDate)
         {
             return Result.Failure(Error.Validation("Conference.InvalidDates", "End date must be on or after the start date."));
+        }
+
+        var sessionsOutOfRange = await dbContext.Sessions.AnyAsync(s =>
+            s.ConferenceId == conference.Id
+            && s.DeletedAt == null
+            && (s.StartTime < startDate || s.EndTime > endDate), cancellationToken);
+        if (sessionsOutOfRange)
+        {
+            return Result.Failure(Error.Conflict(
+                "Conference.SessionsOutOfRange", "The new dates leave existing sessions outside the conference."));
         }
 
         conference.StartDate = startDate;
