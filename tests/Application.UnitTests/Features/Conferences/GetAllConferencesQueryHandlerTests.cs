@@ -95,6 +95,47 @@ public sealed class GetAllConferencesQueryHandlerTests
         result.Value.HasNextPage.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("dotnet")]
+    [InlineData("DOTNET DAYS")]
+    [InlineData("wroc")]
+    public async Task Handle_Should_Search_By_Name_Or_Location_Ignoring_Case(string search)
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        dbContext.Conferences.AddRange(
+            new Conference
+            {
+                Name = "DotNet Days",
+                Description = "Description",
+                StartDate = StartInDays(10),
+                EndDate = StartInDays(11),
+                Location = "Wrocław",
+                ParticipantLimit = 100,
+                OrganizerId = Guid.NewGuid()
+            },
+            new Conference
+            {
+                Name = "Frontend Day",
+                Description = "Description",
+                StartDate = StartInDays(10),
+                EndDate = StartInDays(11),
+                Location = "Legnica",
+                ParticipantLimit = 100,
+                OrganizerId = Guid.NewGuid()
+            });
+        await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var handler = new GetAllConferencesQueryHandler(dbContext);
+
+        // Act
+        var result = await handler.Handle(new GetAllConferencesQuery(Search: search), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Items.Select(c => c.Name).Should().Equal("DotNet Days");
+        result.Value.TotalCount.Should().Be(1);
+    }
+
     private static DateTimeOffset StartInDays(double days) => DateTimeOffset.UtcNow.AddDays(days);
 
     private static async Task SeedConferenceAsync(

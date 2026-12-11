@@ -2,7 +2,7 @@ using Domain.Entities;
 
 namespace Application.Features.Conferences;
 
-internal static class ConferenceStatusFilterExtensions
+public static class ConferenceQueryExtensions
 {
     public static IQueryable<Conference> WhereStatus(
         this IQueryable<Conference> conferences, ConferenceStatusFilter status, DateTimeOffset now) =>
@@ -21,4 +21,15 @@ internal static class ConferenceStatusFilterExtensions
             ConferenceStatusFilter.Past => conferences.OrderByDescending(c => c.StartDate).ThenBy(c => c.Id),
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
         };
+
+    public static IQueryable<Conference> WhereSearch(this IQueryable<Conference> conferences, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+        {
+            return conferences;
+        }
+
+        var term = search.Trim().ToLower();
+        return conferences.Where(c => c.Name.ToLower().Contains(term) || c.Location.ToLower().Contains(term));
+    }
 }
