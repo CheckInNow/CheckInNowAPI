@@ -21,6 +21,7 @@ public static class RegistrationEndpoints
         group.MapGet("/", GetRegistrations)
             .WithName("GetRegistrations")
             .WithSummary("Get paginated registrations of a conference. Only the conference owner can do this.")
+            .WithDescription("Optional `search` matches part of the participant's first name, last name, full name or email, case-insensitive, max 256 characters.")
             .Produces<PagedResult<RegistrationListItemResponse>>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
