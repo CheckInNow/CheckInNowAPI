@@ -18,6 +18,8 @@ public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext)
             conferences = conferences.WhereStatus(status, DateTimeOffset.UtcNow);
         }
 
+        conferences = conferences.WhereSearch(query.Search);
+
         var totalCount = await conferences.CountAsync(cancellationToken);
 
         var ordered = query.Status is { } orderStatus

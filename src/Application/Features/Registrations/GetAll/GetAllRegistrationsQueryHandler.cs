@@ -31,6 +31,16 @@ public sealed class GetAllRegistrationsQueryHandler(IAppDbContext dbContext, ICu
         var registrations = dbContext.Registrations
             .Where(r => r.ConferenceId == query.ConferenceId);
 
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim().ToLower();
+            registrations = registrations.Where(r =>
+                r.User.Email!.ToLower().Contains(term) ||
+                r.User.FirstName.ToLower().Contains(term) ||
+                r.User.LastName.ToLower().Contains(term) ||
+                (r.User.FirstName + " " + r.User.LastName).ToLower().Contains(term));
+        }
+
         var totalCount = await registrations.CountAsync(cancellationToken);
 
         var items = await registrations

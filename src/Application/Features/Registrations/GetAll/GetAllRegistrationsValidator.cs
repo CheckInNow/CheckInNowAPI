@@ -11,5 +11,8 @@ public sealed class GetAllRegistrationsValidator : AbstractValidator<GetAllRegis
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100);
+
+        RuleFor(x => x.Search)
+            .MaximumLength(256);
     }
 }

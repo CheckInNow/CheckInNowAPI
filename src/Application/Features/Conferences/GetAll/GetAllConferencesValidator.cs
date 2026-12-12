@@ -8,5 +8,8 @@ public sealed class GetAllConferencesValidator : AbstractValidator<GetAllConfere
     {
         RuleFor(x => x.Status)
             .IsInEnum();
+
+        RuleFor(x => x.Search)
+            .MaximumLength(256);
     }
 }

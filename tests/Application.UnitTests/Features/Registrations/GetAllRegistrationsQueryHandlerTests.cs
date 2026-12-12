@@ -135,4 +135,50 @@ public sealed class GetAllRegistrationsQueryHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.NotFound);
     }
+
+    [Theory]
+    [InlineData("jan")]
+    [InlineData("KOWAL")]
+    [InlineData("jan kowalski")]
+    public async Task Handle_Should_Search_By_Participant_Name_Ignoring_Case(string search)
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        var jan = await SeedUserAsync(dbContext, firstName: "Jan", lastName: "Kowalski");
+        var anna = await SeedUserAsync(dbContext, firstName: "Anna", lastName: "Nowak");
+        await SeedRegistrationAsync(dbContext, conference.Id, jan.Id);
+        await SeedRegistrationAsync(dbContext, conference.Id, anna.Id);
+        var handler = new GetAllRegistrationsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(
+            new GetAllRegistrationsQuery(conference.Id, Search: search), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Items.Select(r => r.UserId).Should().Equal(jan.Id);
+        result.Value.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Handle_Should_Search_By_Participant_Email_Ignoring_Case()
+    {
+        // Arrange
+        await using var dbContext = TestDbContextFactory.Create();
+        var conference = await SeedConferenceAsync(dbContext);
+        var jan = await SeedUserAsync(dbContext, firstName: "Jan", lastName: "Kowalski");
+        var anna = await SeedUserAsync(dbContext, firstName: "Anna", lastName: "Nowak");
+        await SeedRegistrationAsync(dbContext, conference.Id, jan.Id);
+        await SeedRegistrationAsync(dbContext, conference.Id, anna.Id);
+        var handler = new GetAllRegistrationsQueryHandler(dbContext, _currentUser);
+
+        // Act
+        var result = await handler.Handle(
+            new GetAllRegistrationsQuery(conference.Id, Search: jan.Email!.ToUpper()), TestContext.Current.CancellationToken);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Items.Select(r => r.UserId).Should().Equal(jan.Id);
+    }
 }
