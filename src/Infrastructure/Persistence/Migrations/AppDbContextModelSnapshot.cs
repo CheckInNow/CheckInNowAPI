@@ -17,7 +17,7 @@ namespace Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -404,6 +404,46 @@ namespace Infrastructure.Migrations
                     b.ToTable("SessionCheckIns");
                 });
 
+            modelBuilder.Entity("Domain.Entities.SessionRating", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistrationId");
+
+                    b.HasIndex("SessionId", "RegistrationId")
+                        .IsUnique();
+
+                    b.ToTable("SessionRatings", t =>
+                        {
+                            t.HasCheckConstraint("CK_SessionRatings_Value_Range", "\"Value\" BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Speaker", b =>
                 {
                     b.Property<Guid>("Id")
@@ -722,6 +762,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Session");
                 });
 
+            modelBuilder.Entity("Domain.Entities.SessionRating", b =>
+                {
+                    b.HasOne("Domain.Entities.Registration", "Registration")
+                        .WithMany("SessionRatings")
+                        .HasForeignKey("RegistrationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Session", "Session")
+                        .WithMany("SessionRatings")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Registration");
+
+                    b.Navigation("Session");
+                });
+
             modelBuilder.Entity("Domain.Entities.Speaker", b =>
                 {
                     b.HasOne("Domain.Entities.Conference", "Conference")
@@ -809,11 +868,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("ConferenceCheckIn");
 
                     b.Navigation("SessionCheckIns");
+
+                    b.Navigation("SessionRatings");
                 });
 
             modelBuilder.Entity("Domain.Entities.Session", b =>
                 {
                     b.Navigation("SessionCheckIns");
+
+                    b.Navigation("SessionRatings");
                 });
 #pragma warning restore 612, 618
         }

@@ -11,4 +11,5 @@ public sealed class Registration : AuditableEntity
     public Guid TicketCode { get; set; } = Guid.NewGuid();
     public ConferenceCheckIn? ConferenceCheckIn { get; set; }
     public ICollection<SessionCheckIn> SessionCheckIns { get; set; } = new List<SessionCheckIn>();
+    public ICollection<SessionRating> SessionRatings { get; set; } = new List<SessionRating>();
 }
