@@ -26,7 +26,7 @@ public sealed class GetSessionRatingQueryHandlerTests
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        result!.Value.SessionId.Should().Be(scenario.Session.Id);
+        result.Value!.SessionId.Should().Be(scenario.Session.Id);
         result.Value.Value.Should().Be(4);
     }
 
