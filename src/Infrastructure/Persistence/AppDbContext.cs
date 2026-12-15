@@ -20,6 +20,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Registration> Registrations => Set<Registration>();
     public DbSet<ConferenceCheckIn> ConferenceCheckIns => Set<ConferenceCheckIn>();
     public DbSet<SessionCheckIn> SessionCheckIns => Set<SessionCheckIn>();
+    public DbSet<SessionRating> SessionRatings => Set<SessionRating>();
     public DbSet<FavouriteSession> FavouriteSessions => Set<FavouriteSession>();
     public DbSet<ConferenceDoorStaff> ConferenceDoorStaff => Set<ConferenceDoorStaff>();
 

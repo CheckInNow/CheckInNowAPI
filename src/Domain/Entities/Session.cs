@@ -16,4 +16,5 @@ public sealed class Session : AuditableEntity
     public Room Room { get; set; } = default!;
     public Guid RoomId { get; set; }
     public ICollection<SessionCheckIn> SessionCheckIns { get; set; } = new List<SessionCheckIn>();
+    public ICollection<SessionRating> SessionRatings { get; set; } = new List<SessionRating>();
 }
