@@ -28,6 +28,7 @@ public static class AppDbSeeder
         await SeedSpeakersAsync(context, logger);
         await SeedSessionsAsync(context, logger);
         await SeedRegistrationsAsync(context, userManager, logger);
+        await SeedPastConferenceAttendanceAsync(context, userManager, logger);
     }
 
     private static async Task SeedRolesAsync(RoleManager<IdentityRole<Guid>> roleManager, ILogger logger)
@@ -381,6 +382,125 @@ public static class AppDbSeeder
         context.Registrations.AddRange(registrations);
         await context.SaveChangesAsync();
         logger.LogInformation("Seeded {Count} sample registrations", registrations.Count);
+    }
+
+    private static async Task SeedPastConferenceAttendanceAsync(
+        AppDbContext context,
+        UserManager<ApplicationUser> userManager,
+        ILogger logger)
+    {
+        if (await context.ConferenceCheckIns.AnyAsync())
+        {
+            return;
+        }
+
+        var conferenceId = await context.Conferences
+            .Where(c => c.Name == "Past Conference (finished)")
+            .Select(c => (Guid?)c.Id)
+            .FirstOrDefaultAsync();
+        if (conferenceId is null)
+        {
+            return;
+        }
+
+        var sessionIds = await context.Sessions
+            .Where(s => s.ConferenceId == conferenceId && s.DeletedAt == null)
+            .OrderBy(s => s.StartTime)
+            .Select(s => s.Id)
+            .ToListAsync();
+        if (sessionIds.Count < 2)
+        {
+            return;
+        }
+
+        string[] firstNames = ["Karolina", "Marcin", "Zofia", "Jakub", "Natalia", "Bartosz"];
+        for (var i = 0; i < firstNames.Length; i++)
+        {
+            await SeedParticipantAsync(userManager, logger, $"participant{i + 1}@example.dev", firstNames[i], "Participant");
+        }
+
+        var participantIds = await context.Users
+            .Where(u => u.Email!.StartsWith("participant") && u.Email.EndsWith("@example.dev"))
+            .Select(u => u.Id)
+            .ToListAsync();
+        var registeredUserIds = await context.Registrations
+            .Where(r => r.ConferenceId == conferenceId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+
+        foreach (var userId in participantIds.Except(registeredUserIds))
+        {
+            context.Registrations.Add(new Registration { ConferenceId = conferenceId.Value, UserId = userId });
+        }
+
+        await context.SaveChangesAsync();
+
+        var registrations = await context.Registrations
+            .Where(r => r.ConferenceId == conferenceId)
+            .OrderBy(r => r.CreatedAt)
+            .ToListAsync();
+
+        var openingSessionId = sessionIds[0];
+        var closingSessionId = sessionIds[1];
+        var checkedInAt = DateTimeOffset.UtcNow.AddDays(-60);
+        int[] openingRatings = [5, 4, 4, 3];
+
+        var attendees = registrations.Take(registrations.Count - 2).ToList();
+        foreach (var registration in attendees)
+        {
+            context.ConferenceCheckIns.Add(new ConferenceCheckIn { RegistrationId = registration.Id, CheckedInAt = checkedInAt });
+        }
+
+        foreach (var registration in attendees.Take(attendees.Count - 1))
+        {
+            context.SessionCheckIns.Add(new SessionCheckIn { RegistrationId = registration.Id, SessionId = openingSessionId, CheckedInAt = checkedInAt });
+        }
+
+        foreach (var registration in attendees.Take(3))
+        {
+            context.SessionCheckIns.Add(new SessionCheckIn { RegistrationId = registration.Id, SessionId = closingSessionId, CheckedInAt = checkedInAt });
+        }
+
+        for (var i = 0; i < openingRatings.Length && i < attendees.Count; i++)
+        {
+            context.SessionRatings.Add(new SessionRating { RegistrationId = attendees[i].Id, SessionId = openingSessionId, Value = openingRatings[i] });
+        }
+
+        await context.SaveChangesAsync();
+        logger.LogInformation(
+            "Seeded attendance for past conference: {Registrations} registrations, {CheckIns} check-ins",
+            registrations.Count,
+            attendees.Count);
+    }
+
+    private static async Task SeedParticipantAsync(
+        UserManager<ApplicationUser> userManager,
+        ILogger logger,
+        string email,
+        string firstName,
+        string lastName)
+    {
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            return;
+        }
+
+        var participant = new ApplicationUser
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
+            UserName = email,
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(participant, "Participant123!");
+
+        if (result.Succeeded)
+        {
+            await userManager.AddToRoleAsync(participant, Roles.User);
+            logger.LogInformation("Seeded participant user: {Email}", email);
+        }
     }
 
     private static void AddRegistrations(
