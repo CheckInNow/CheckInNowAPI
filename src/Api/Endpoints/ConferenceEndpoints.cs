@@ -7,6 +7,7 @@ using Application.Features.Conferences.Get;
 using Application.Features.Conferences.GetAll;
 using Application.Features.Conferences.GetMy;
 using Application.Features.Conferences.GetStaffed;
+using Application.Features.Conferences.GetStatistics;
 using Application.Features.Conferences.Update;
 using Domain.Common;
 using MediatR;
@@ -55,6 +56,15 @@ public static class ConferenceEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .AllowAnonymous();
 
+        group.MapGet("/{id:guid}/statistics", GetConferenceStatistics)
+            .WithName("GetConferenceStatistics")
+            .WithSummary("Get statistics of a conference. Only the owner can do this.")
+            .Produces<ConferenceStatisticsResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireAuthorization("Organizer");
+
         group.MapPost("/", CreateConference)
             .WithName("CreateConference")
             .WithSummary("Create a conference. The current user becomes the owner.")
@@ -94,6 +104,15 @@ public static class ConferenceEndpoints
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
 
+
+    private static async Task<IResult> GetConferenceStatistics(
+        [FromRoute] Guid id,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetConferenceStatisticsQuery(id), cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
+    }
 
     private static async Task<IResult> CreateConference(
         [FromBody] CreateConferenceCommand command,
