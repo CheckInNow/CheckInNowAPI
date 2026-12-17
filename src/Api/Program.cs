@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Api.Endpoints;
 using Api.Extensions;
@@ -101,6 +102,17 @@ try
         options.AddPolicy(RateLimitPolicies.ResetPassword, httpContext =>
             RateLimitPartition.GetFixedWindowLimiter(
                 httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(15),
+                    QueueLimit = 0
+                }));
+        options.AddPolicy(RateLimitPolicies.ChangePassword, httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                    ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                    ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = 5,

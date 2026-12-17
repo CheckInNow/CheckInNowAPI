@@ -1,5 +1,6 @@
 using Api.Extensions;
 using Application.Abstractions.Identity;
+using Application.Features.Identity.ChangePassword;
 using Application.Features.Identity.ConfirmEmail;
 using Application.Features.Identity.ForgotPassword;
 using Application.Features.Identity.Login;
@@ -81,6 +82,19 @@ public static class IdentityEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status429TooManyRequests);
+
+        group.MapPost("/change-password", ChangePassword)
+            .WithName("ChangePassword")
+            .WithSummary("Change or set the current user's password. " +
+            "Returns new tokens; the previous refresh token stops working.")
+            .RequireRateLimiting(RateLimitPolicies.ChangePassword)
+            .Produces<TokenResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status429TooManyRequests)
+            .RequireAuthorization();
     }
 
     private static async Task<IResult> ForgotPassword(
@@ -156,6 +170,15 @@ public static class IdentityEndpoints
 
     private static async Task<IResult> Refresh(
         [FromBody] RefreshTokenCommand command,
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> ChangePassword(
+        [FromBody] ChangePasswordCommand command,
         [FromServices] ISender sender,
         CancellationToken cancellationToken)
     {
