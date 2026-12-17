@@ -81,8 +81,6 @@ jobs:
             --project src/Infrastructure/Infrastructure.csproj \
             --startup-project src/Api/Api.csproj \
             --configuration Release \
-            --runtime linux-x64 \
-            --self-contained \
             --output efbundle
 
       - name: Apply migrations
