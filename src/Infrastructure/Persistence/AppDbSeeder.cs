@@ -10,17 +10,21 @@ namespace Infrastructure.Persistence;
 
 public static class AppDbSeeder
 {
+    public static async Task MigrateAsync(IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await context.Database.MigrateAsync();
+    }
+
     public static async Task SeedAsync(IServiceProvider serviceProvider)
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<AppDbContext>>();
 
-        await context.Database.MigrateAsync();
-
-        await SeedRolesAsync(roleManager, logger);
         await SeedAdminUserAsync(userManager, logger);
         await SeedOrganizersAsync(userManager, logger);
         await SeedConferencesAsync(context, userManager, logger);
@@ -29,19 +33,6 @@ public static class AppDbSeeder
         await SeedSessionsAsync(context, logger);
         await SeedRegistrationsAsync(context, userManager, logger);
         await SeedPastConferenceAttendanceAsync(context, userManager, logger);
-    }
-
-    private static async Task SeedRolesAsync(RoleManager<IdentityRole<Guid>> roleManager, ILogger logger)
-    {
-        List<string> roles = new([Roles.Admin, Roles.User, Roles.Organizer]);
-        foreach (var role in roles)
-        {
-            if (!await roleManager.RoleExistsAsync(role))
-            {
-                await roleManager.CreateAsync(new IdentityRole<Guid>(role));
-                logger.LogInformation("Created role: {Role}", role);
-            }
-        }
     }
 
     private static async Task SeedAdminUserAsync(UserManager<ApplicationUser> userManager, ILogger logger)

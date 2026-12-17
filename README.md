@@ -63,6 +63,15 @@ Scalar is available at `https://localhost:7200/scalar/v1` with Aspire and at `ht
 
 The seeder also adds sample conferences with rooms, speakers, sessions and registrations. "Past Conference (finished)" (owned by `organizer2@example.dev`) has check-ins and ratings, so its statistics can be viewed right away.
 
+### Deployed environments
+
+Sample data is seeded only in `Development`. In any environment the API creates the `Admin`, `User` and `Organizer` roles on startup, and creates an admin account from configuration if it does not exist yet:
+
+- `Admin__Email`
+- `Admin__Password` (must meet the Identity password rules)
+
+Set them in the App Service settings of the production instance. The password is only used to create the account, so changing it later in the app is not overwritten on restart. Migrations are applied by the `deploy-to-prod` workflow before the new image is deployed.
+
 ## Tests
 
 ```bash
