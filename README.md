@@ -52,7 +52,7 @@ Fill in `.env` first (database credentials, `Jwt__Secret`, `Authentication__Goog
 
 ### API docs
 
-Scalar is available at `https://localhost:7200/scalar/v1` with Aspire and at `http://localhost:8080/scalar/v1` with Docker Compose.
+Scalar is available at `https://localhost:7200/scalar/v1` with Aspire and at `http://localhost:8080/scalar/v1` with Docker Compose. Outside `Development` it is disabled unless `Scalar__Enabled` is set to `true`.
 
 ### Seeded accounts
 
@@ -69,6 +69,8 @@ Sample data is seeded only in `Development`. In any environment the API creates 
 
 - `Admin__Email`
 - `Admin__Password` (must meet the Identity password rules)
+
+To expose the API docs (OpenAPI and Scalar) outside `Development`, also set `Scalar__Enabled` to `true`.
 
 Set them in the App Service settings of the production instance. The password is only used to create the account, so changing it later in the app is not overwritten on restart. Migrations are applied by the `deploy-to-prod` workflow before the new image is deployed.
 

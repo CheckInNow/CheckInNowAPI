@@ -122,7 +122,7 @@ try
     app.UseCors();
     app.UseStatusCodePages();
 
-    if (app.Environment.IsDevelopment())
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Scalar:Enabled"))
     {
         app.MapOpenApi();
         app.MapScalarApiReference(options =>
