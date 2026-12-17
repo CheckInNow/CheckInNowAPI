@@ -87,7 +87,9 @@ jobs:
   deploy:
     needs: migrate
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
 
     steps:
       - name: Azure login
@@ -96,6 +98,7 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Deploy to App Service
+        id: deploy
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}
