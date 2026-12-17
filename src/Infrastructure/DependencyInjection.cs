@@ -43,6 +43,7 @@ public static class DependencyInjection
     private static void AddPersistence(this IServiceCollection services)
     {
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
     }
 
     private static void AddAuth(this IServiceCollection services, IConfiguration configuration)

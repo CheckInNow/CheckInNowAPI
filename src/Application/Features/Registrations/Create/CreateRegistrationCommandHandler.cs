@@ -7,7 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Registrations.Create;
 
-public sealed class CreateRegistrationCommandHandler(IAppDbContext context, ICurrentUser currentUser)
+public sealed class CreateRegistrationCommandHandler(
+    IAppDbContext context,
+    ICurrentUser currentUser,
+    IUnitOfWork unitOfWork)
     : ICommandHandler<CreateRegistrationCommand, CreateRegistrationResponse>
 {
     public async Task<Result<CreateRegistrationResponse>> Handle(CreateRegistrationCommand request, CancellationToken cancellationToken)
@@ -19,26 +22,35 @@ public sealed class CreateRegistrationCommandHandler(IAppDbContext context, ICur
                 Error.Forbidden("Auth.Forbidden", "Current user could not be determined."));
         }
 
+        return await unitOfWork.ExecuteInTransactionAsync(
+            () => RegisterAsync(request.ConferenceId, userId.Value, cancellationToken),
+            cancellationToken);
+    }
+
+    private async Task<Result<CreateRegistrationResponse>> RegisterAsync(Guid conferenceId, Guid userId, CancellationToken cancellationToken)
+    {
+        await unitOfWork.LockConferenceAsync(conferenceId, cancellationToken);
+
         var now = DateTimeOffset.UtcNow;
 
         var rules = await context.Conferences
-            .Where(c => c.Id == request.ConferenceId && c.DeletedAt == null)
+            .Where(c => c.Id == conferenceId && c.DeletedAt == null)
             .Select(c => new
             {
                 IsStarted = c.StartDate <= now,
                 IsFull = c.Registrations.Count() >= c.ParticipantLimit,
-                IsAlreadyRegistered = c.Registrations.Any(r => r.UserId == userId.Value)
+                IsAlreadyRegistered = c.Registrations.Any(r => r.UserId == userId)
             })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (rules is null)
         {
             return Result.Failure<CreateRegistrationResponse>(
-                Error.NotFound("Conference.NotFound", $"Conference with ID '{request.ConferenceId}' was not found."));
+                Error.NotFound("Conference.NotFound", $"Conference with ID '{conferenceId}' was not found."));
         }
 
         var isEmailConfirmed = await context.Users
-            .Where(u => u.Id == userId.Value)
+            .Where(u => u.Id == userId)
             .Select(u => u.EmailConfirmed)
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -68,8 +80,8 @@ public sealed class CreateRegistrationCommandHandler(IAppDbContext context, ICur
 
         var registration = new Registration
         {
-            ConferenceId = request.ConferenceId,
-            UserId = userId.Value,
+            ConferenceId = conferenceId,
+            UserId = userId,
             TicketCode = Guid.NewGuid()
         };
 

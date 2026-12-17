@@ -19,7 +19,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var user = await SeedUserAsync(dbContext);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -41,7 +41,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var second = await SeedUserAsync(dbContext);
         await SeedRegistrationAsync(dbContext, conference.Id, first.Id);
         _currentUser.UserId.Returns(second.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -63,7 +63,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         await SeedRegistrationAsync(dbContext, other.Id, someone.Id);
         await SeedRegistrationAsync(dbContext, other.Id, user.Id);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -79,7 +79,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns((Guid?)null);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -97,7 +97,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var user = await SeedUserAsync(dbContext);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -117,7 +117,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         var user = await SeedUserAsync(dbContext);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -136,7 +136,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var user = await SeedUserAsync(dbContext, emailConfirmed: false);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -156,7 +156,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext, startsInDays: -1);
         var user = await SeedUserAsync(dbContext);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -177,7 +177,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var user = await SeedUserAsync(dbContext);
         await SeedRegistrationAsync(dbContext, conference.Id, user.Id);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -199,7 +199,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var second = await SeedUserAsync(dbContext);
         await SeedRegistrationAsync(dbContext, conference.Id, first.Id);
         _currentUser.UserId.Returns(second.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -219,7 +219,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var user = await SeedUserAsync(dbContext);
         _currentUser.UserId.Returns(user.Id);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         var result = await handler.Handle(new CreateRegistrationCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -239,7 +239,7 @@ public sealed class CreateRegistrationCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var first = await SeedUserAsync(dbContext);
         var second = await SeedUserAsync(dbContext);
-        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser);
+        var handler = new CreateRegistrationCommandHandler(dbContext, _currentUser, new InlineUnitOfWork());
 
         // Act
         _currentUser.UserId.Returns(first.Id);
