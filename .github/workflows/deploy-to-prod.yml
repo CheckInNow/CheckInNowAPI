@@ -1,6 +1,8 @@
 name: deploy-to-prod
 
 on:
+  push:
+    branches: [be-24/prod-server]
   release:
     types: [published]
   workflow_dispatch:
@@ -13,7 +15,7 @@ on:
 env:
   REGISTRY: ${{ vars.ACR_NAME }}.azurecr.io
   IMAGE_NAME: checkinnowapi
-  SHA: ${{ inputs.sha || github.sha }}
+  SHA: ${{ inputs.sha || 'e8f109424771aa42e65b8fb33a47b5e87788b2cd' }}
 
 concurrency:
   group: deploy-to-prod
