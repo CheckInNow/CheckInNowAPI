@@ -44,7 +44,7 @@ try
         options.AddDocumentTransformer((document, _, _) =>
         {
             var info = document.Info ?? new Microsoft.OpenApi.OpenApiInfo();
-            info.Title = "CheckInNow API v1.0.0";
+            info.Title = "CheckInNow API v0.1.0";
             document.Info = info;
 
             var components = document.Components ?? new Microsoft.OpenApi.OpenApiComponents();
@@ -134,7 +134,7 @@ try
     app.UseCors();
     app.UseStatusCodePages();
 
-    if (app.Environment.IsDevelopment())
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Scalar:Enabled"))
     {
         app.MapOpenApi();
         app.MapScalarApiReference(options =>
@@ -166,7 +166,16 @@ try
     // Aspire default endpoints (health, alive)
     app.MapDefaultEndpoints();
 
-    // Seed database in development
+    // Apply migrations in development (in production they run in the deploy workflow)
+    if (app.Environment.IsDevelopment())
+    {
+        await AppDbSeeder.MigrateAsync(app.Services);
+    }
+
+    // Roles and admin account from configuration (all environments)
+    await IdentityInitializer.InitializeAsync(app.Services);
+
+    // Seed sample data in development
     if (app.Environment.IsDevelopment())
     {
         await AppDbSeeder.SeedAsync(app.Services);

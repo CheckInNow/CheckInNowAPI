@@ -1,4 +1,4 @@
-name: deploy
+name: deploy-to-dev
 
 on:
   push:
@@ -58,7 +58,9 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
-    environment: development
+    environment:
+      name: development
+      url: ${{ steps.deploy.outputs.webapp-url }}/scalar/v1
 
     steps:
       - name: Azure login
@@ -67,6 +69,7 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Deploy to App Service
+        id: deploy
         uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEBAPP_NAME }}

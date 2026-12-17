@@ -22,6 +22,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - Jwt__Secret=${Jwt__Secret}
       - Authentication__Google__ClientId=${Authentication__Google__ClientId}
+      - Admin__Email=${Admin__Email}
+      - Admin__Password=${Admin__Password}
       - EMAIL_PROVIDER=${EMAIL_PROVIDER:-mailpit}
       - MAILGUN_API_KEY=${MAILGUN_API_KEY}
       - MAILGUN_DOMAIN=${MAILGUN_DOMAIN}
