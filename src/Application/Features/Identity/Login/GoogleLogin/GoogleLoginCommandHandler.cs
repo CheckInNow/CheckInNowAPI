@@ -20,12 +20,12 @@ public sealed class GoogleLoginCommandHandler(
         var info = await google.ValidateAsync(request.IdToken, ct);
         if (info is null)
         {
-            return Result.Failure<TokenResponse>(Error.Failure("OAuth.InvalidToken", "Invalid Google token"));
+            return Result.Failure<TokenResponse>(Error.Validation("OAuth.InvalidToken", "Invalid Google token"));
         }
 
         if (!info.EmailVerified)
         {
-            return Result.Failure<TokenResponse>(Error.Failure("OAuth.GoogleEmailNotVerified", "Google email is not verified"));
+            return Result.Failure<TokenResponse>(Error.Forbidden("OAuth.GoogleEmailNotVerified", "Google email is not verified"));
         }
 
         var user = await userManager.FindByLoginAsync(Provider, info.Subject);
@@ -38,7 +38,7 @@ public sealed class GoogleLoginCommandHandler(
             {
                 if (!user.EmailConfirmed)
                 {
-                    return Result.Failure<TokenResponse>(Error.Failure("Auth.EmailNotConfirmed", "Account email is not confirmed"));
+                    return Result.Failure<TokenResponse>(Error.Forbidden("Auth.EmailNotConfirmed", "Account email is not confirmed"));
                 }
 
                 var link = await userManager.AddLoginAsync(user, new UserLoginInfo(Provider, info.Subject, Provider));
