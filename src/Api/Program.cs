@@ -28,8 +28,11 @@ try
     // Aspire-managed PostgreSQL
     builder.AddNpgsqlDbContext<AppDbContext>("db");
 
-    // Aspire-managed Redis (for HybridCache L2)
-    builder.AddRedisDistributedCache("cache");
+    // Aspire-managed Redis (HybridCache L2), optional: without it HybridCache uses only the in-memory cache
+    if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("cache")))
+    {
+        builder.AddRedisDistributedCache("cache");
+    }
 
     // Application & Infrastructure
     builder.Services.AddApplication();
