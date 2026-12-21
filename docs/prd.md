@@ -85,9 +85,9 @@ CheckInNow łączy zapisy, agendę, bilety QR, check-in i statystyki w jednym sy
 | US-12 | [Ocenianie zakończonych wystąpień](stories/story-12.md) | M | 7 | Backlog | Sprint 6 |
 | US-13 | [Statystyki konferencji dla organizatora](stories/story-13.md) | M | 8 | Backlog | Sprint 6 |
 | US-14 | [Zarządzanie użytkownikami przez administratora](stories/story-14.md) | M | 14 | Częściowo (BE-24) | Sprint 6 |
-| US-15 | [Przeglądanie logów aplikacji przez administratora](stories/story-15.md) | M | 9 | Backlog | Sprint 6 |
+| US-15 | [Przeglądanie logów aplikacji przez administratora](stories/story-15.md) | M | 9 | Częściowo (szczegóły wyjątku, wyłączenie logowania zapytań o logi) | Sprint 6 |
 
-Story Points historyjki to suma zaplanowanych elementów backlogu (backend i frontend). „Sprint docelowy” to sprint, w którym historyjka ma być ukończona razem z frontendem. Szczegółowy podział na elementy, priorytety (MoSCoW), estymacje i sprinty znajduje się w [backlogu](backlog.csv).
+Story Points historyjki to suma zaplanowanych elementów backlogu (backend i frontend). „Sprint docelowy” to sprint, w którym historyjka ma być ukończona razem z frontendem. Szczegółowy podział na elementy, priorytety (MoSCoW), estymacje i sprinty znajduje się w [backlogu](CheckInNowProject%20-%20Backlog.tsv).
 
 ### Zakres projektu
 
@@ -146,7 +146,7 @@ Elementy zaplanowane na Sprint 6 i realizowane tylko przy wolnej pojemności; ni
 - **E-mail:** Mailgun (produkcja), Mailpit (lokalnie). Link potwierdzający jest ważny 24 godziny, niepotwierdzone konta są usuwane po 7 dniach.
 - **Dokumentacja API:** OpenAPI (`Microsoft.AspNetCore.OpenApi`) z interfejsem Scalar.
 - **Kody QR:** bilet zawiera losowy kod (`TicketCode`), który frontend zamienia na obraz QR. Odczyt kodu odbywa się w przeglądarce urządzenia mobilnego, a backend weryfikuje kod i zapisuje obecność (tabele `ConferenceCheckIn` i `SessionCheckIn` z event stormingu).
-- **Logowanie i monitoring:** Serilog i OpenTelemetry. Do realizacji podglądu logów przez administratora potrzebny jest trwały magazyn logów (zob. otwarte pytania).
+- **Logowanie i monitoring:** Serilog i OpenTelemetry. Logi, metryki i ślady wysyłane są do Grafana Cloud, a administrator odczytuje logi z Loki przez endpoint `GET /api/admin/logs` – [ADR-007](adr/ADR-007-magazyn-logow.md).
 - **Frontend:** React 19, Vite, TypeScript, Tailwind CSS, shadcn/ui – [ADR-005](adr/ADR-005-frontend.md).
 - **Testy:** xUnit v3, FluentAssertions, NSubstitute, EF Core InMemory, NetArchTest – [ADR-006](adr/ADR-006-testowanie.md).
 - **Uruchomienie i wdrożenie:** .NET Aspire lub Docker Compose lokalnie, GitHub Actions (build i testy, wdrożenie), Microsoft Azure z Cloudflare.
@@ -158,9 +158,6 @@ Elementy zaplanowane na Sprint 6 i realizowane tylko przy wolnej pojemności; ni
 - **Kto może skanować bilety?** Obecnie operacje na konferencji może wykonywać tylko jej właściciel (organizator). Obsługa wejścia to często kilka osób.
   - *Ryzyko:* współdzielenie jednego konta organizatora przez kilka osób.
   - *Mitygacja:* przypisywanie do konferencji dodatkowych osób z uprawnieniem tylko do skanowania biletów (BE-20).
-- **Gdzie przechowywać logi dla administratora?** Serilog zapisuje obecnie logi tylko na konsolę.
-  - *Ryzyko:* brak danych do wyświetlenia w panelu administratora, rozrost tabeli logów w bazie.
-  - *Mitygacja:* zapis logów do tabeli w PostgreSQL z okresem retencji lub odczyt z zewnętrznego magazynu; decyzja do opisania w ADR-007 (DOC-06).
 - **Jaka jest skala ocen i czy ocena może zawierać komentarz?** Roboczo przyjęto skalę 1–5 bez komentarza.
   - *Ryzyko:* zmiana skali po zebraniu ocen utrudni porównywanie statystyk.
   - *Mitygacja:* ustalić skalę przed implementacją US-12.
