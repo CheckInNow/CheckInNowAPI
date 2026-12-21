@@ -25,7 +25,7 @@ public sealed class CreateSpeakerCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
         var command = new CreateSpeakerCommand(conference.Id, "Jan", "Kowalski", "Backend developer.");
 
         // Act
@@ -47,7 +47,7 @@ public sealed class CreateSpeakerCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -65,7 +65,7 @@ public sealed class CreateSpeakerCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -82,7 +82,7 @@ public sealed class CreateSpeakerCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -101,7 +101,7 @@ public sealed class CreateSpeakerCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(

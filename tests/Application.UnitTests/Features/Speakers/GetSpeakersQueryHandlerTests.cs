@@ -20,7 +20,7 @@ public sealed class GetSpeakersQueryHandlerTests
             new Speaker { ConferenceId = conference.Id, FirstName = "Jan", LastName = "Kowalski", Bio = "Bio" },
             new Speaker { ConferenceId = other.Id, FirstName = "Other", LastName = "Person" });
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetSpeakersQueryHandler(dbContext);
+        var handler = new GetSpeakersQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetSpeakersQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -37,7 +37,7 @@ public sealed class GetSpeakersQueryHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new GetSpeakersQueryHandler(dbContext);
+        var handler = new GetSpeakersQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetSpeakersQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -52,7 +52,7 @@ public sealed class GetSpeakersQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new GetSpeakersQueryHandler(dbContext);
+        var handler = new GetSpeakersQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetSpeakersQuery(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -70,7 +70,7 @@ public sealed class GetSpeakersQueryHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetSpeakersQueryHandler(dbContext);
+        var handler = new GetSpeakersQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetSpeakersQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -90,7 +90,7 @@ public sealed class GetSpeakersQueryHandlerTests
             new Speaker { ConferenceId = conference.Id, FirstName = "Jan", LastName = "Active" },
             new Speaker { ConferenceId = conference.Id, FirstName = "Anna", LastName = "Deleted", DeletedAt = DateTimeOffset.UtcNow });
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetSpeakersQueryHandler(dbContext);
+        var handler = new GetSpeakersQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetSpeakersQuery(conference.Id), TestContext.Current.CancellationToken);

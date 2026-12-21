@@ -124,7 +124,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
     }
 
     private DeleteConferencesOnUserBannedHandler CreateHandler(AppDbContext dbContext) =>
-        new(dbContext, _publisher, NullLogger<DeleteConferencesOnUserBannedHandler>.Instance);
+        new(dbContext, _publisher, NullLogger<DeleteConferencesOnUserBannedHandler>.Instance, new TestCacheService());
 
     private static async Task<Conference> SeedConferenceAsync(
         AppDbContext dbContext,

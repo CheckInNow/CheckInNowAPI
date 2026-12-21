@@ -28,7 +28,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
         var command = Command(conference.Id) with { Name = "New name", ParticipantLimit = 50 };
 
         // Act
@@ -51,7 +51,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { Description = "" }, TestContext.Current.CancellationToken);
@@ -68,7 +68,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { Name = "Hacked" }, TestContext.Current.CancellationToken);
@@ -84,7 +84,7 @@ public sealed class UpdateConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -102,7 +102,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { Name = "New" }, TestContext.Current.CancellationToken);
@@ -118,7 +118,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { StartDate = End.AddDays(1) }, TestContext.Current.CancellationToken);
@@ -135,7 +135,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceWithSessionAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -156,7 +156,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceWithSessionAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { EndDate = At(10, 30) }, TestContext.Current.CancellationToken);
@@ -173,7 +173,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceWithSessionAsync(dbContext);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -195,7 +195,7 @@ public sealed class UpdateConferenceCommandHandlerTests
         var session = dbContext.Sessions.Single();
         session.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference.Id) with { StartDate = At(12) }, TestContext.Current.CancellationToken);

@@ -25,7 +25,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         room.Capacity = 50;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -43,7 +43,7 @@ public sealed class UpdateRoomCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, null, 120), TestContext.Current.CancellationToken);
@@ -61,7 +61,7 @@ public sealed class UpdateRoomCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room A", 10), TestContext.Current.CancellationToken);
@@ -79,7 +79,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
         await SeedRoomAsync(dbContext, conference.Id, "Room B");
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -101,7 +101,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var deleted = await SeedRoomAsync(dbContext, conference.Id, "Room B");
         deleted.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -119,7 +119,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -136,7 +136,7 @@ public sealed class UpdateRoomCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, Guid.NewGuid(), "Room B", null), TestContext.Current.CancellationToken);
@@ -156,7 +156,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         room.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -174,7 +174,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var other = await SeedConferenceAsync(dbContext);
         var foreignRoom = await SeedRoomAsync(dbContext, other.Id);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, foreignRoom.Id, "Room B", null), TestContext.Current.CancellationToken);
@@ -194,7 +194,7 @@ public sealed class UpdateRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new UpdateRoomCommand(conference.Id, room.Id, "Room B", null), TestContext.Current.CancellationToken);

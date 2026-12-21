@@ -25,7 +25,7 @@ public sealed class GetAllSessionsQueryHandlerTests
         deleted.DeletedAt = DateTimeOffset.UtcNow;
         await SeedSessionAsync(dbContext, other, otherRoom, otherSpeaker, At(9), At(10), "Other conference");
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetAllSessionsQueryHandler(dbContext);
+        var handler = new GetAllSessionsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllSessionsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -47,7 +47,7 @@ public sealed class GetAllSessionsQueryHandlerTests
         await SeedSessionAsync(dbContext, conference, room, speaker, At(10), At(11), "First");
         await SeedSessionAsync(dbContext, conference, room, speaker, At(11), At(12), "Second");
         await SeedSessionAsync(dbContext, conference, room, speaker, At(12), At(13), "Third");
-        var handler = new GetAllSessionsQueryHandler(dbContext);
+        var handler = new GetAllSessionsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllSessionsQuery(conference.Id, Page: 2, PageSize: 2), TestContext.Current.CancellationToken);
@@ -66,7 +66,7 @@ public sealed class GetAllSessionsQueryHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new GetAllSessionsQueryHandler(dbContext);
+        var handler = new GetAllSessionsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllSessionsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -82,7 +82,7 @@ public sealed class GetAllSessionsQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new GetAllSessionsQueryHandler(dbContext);
+        var handler = new GetAllSessionsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllSessionsQuery(Guid.NewGuid()), TestContext.Current.CancellationToken);

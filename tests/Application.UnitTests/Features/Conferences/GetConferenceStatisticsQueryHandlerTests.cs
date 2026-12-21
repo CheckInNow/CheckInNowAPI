@@ -35,7 +35,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         await SessionRatingTestData.SeedRatingAsync(dbContext, first.Id, ratedSession.Id, 4);
         await SessionRatingTestData.SeedRatingAsync(dbContext, second.Id, ratedSession.Id, 5);
         _currentUser.UserId.Returns(RegistrationTestData.OrganizerId);
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -70,7 +70,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         var conference = await RegistrationTestData.SeedConferenceAsync(dbContext);
         await FavouriteSessionTestData.SeedSessionAsync(dbContext, conference, conference.StartDate.AddHours(1), conference.StartDate.AddHours(2));
         _currentUser.UserId.Returns(RegistrationTestData.OrganizerId);
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -93,7 +93,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         deletedSession.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         _currentUser.UserId.Returns(RegistrationTestData.OrganizerId);
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -110,7 +110,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await RegistrationTestData.SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -126,7 +126,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         _currentUser.UserId.Returns(RegistrationTestData.OrganizerId);
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -145,7 +145,7 @@ public sealed class GetConferenceStatisticsQueryHandlerTests
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         _currentUser.UserId.Returns(RegistrationTestData.OrganizerId);
-        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser);
+        var handler = new GetConferenceStatisticsQueryHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetConferenceStatisticsQuery(conference.Id), TestContext.Current.CancellationToken);
