@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Domain.Entities;
 
 namespace Application.Features.Speakers.Create;
 
-public sealed class CreateSpeakerCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class CreateSpeakerCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<CreateSpeakerCommand, CreateSpeakerResponse>
 {
     public async Task<Result<CreateSpeakerResponse>> Handle(CreateSpeakerCommand command, CancellationToken cancellationToken = default)
@@ -34,6 +35,7 @@ public sealed class CreateSpeakerCommandHandler(IAppDbContext dbContext, ICurren
 
         dbContext.Speakers.Add(speaker);
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
 
         return Result.Success(
             new CreateSpeakerResponse(
