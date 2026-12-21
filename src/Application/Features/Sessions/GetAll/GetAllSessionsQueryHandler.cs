@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Common;
@@ -5,17 +6,34 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Sessions.GetAll;
 
-public sealed class GetAllSessionsQueryHandler(IAppDbContext dbContext)
+public sealed class GetAllSessionsQueryHandler(IAppDbContext dbContext, ICacheService cache)
     : IQueryHandler<GetAllSessionsQuery, PagedResult<SessionListItemResponse>>
 {
     public async Task<Result<PagedResult<SessionListItemResponse>>> Handle(GetAllSessionsQuery query, CancellationToken cancellationToken = default)
+    {
+        var sessions = await cache.GetOrCreateAsync(
+            $"conference:{query.ConferenceId}:sessions:{query.Page}:{query.PageSize}",
+            ct => LoadAsync(query, ct),
+            [CacheTags.Conference(query.ConferenceId)],
+            expiration: null,
+            cancellationToken);
+
+        if (sessions is null)
+        {
+            return Result.Failure<PagedResult<SessionListItemResponse>>(
+                Error.NotFound("Conference.NotFound", $"Conference with ID '{query.ConferenceId}' was not found."));
+        }
+
+        return Result.Success(sessions);
+    }
+
+    private async Task<PagedResult<SessionListItemResponse>?> LoadAsync(GetAllSessionsQuery query, CancellationToken cancellationToken)
     {
         var conferenceExists = await dbContext.Conferences
             .AnyAsync(c => c.Id == query.ConferenceId && c.DeletedAt == null, cancellationToken);
         if (!conferenceExists)
         {
-            return Result.Failure<PagedResult<SessionListItemResponse>>(
-                Error.NotFound("Conference.NotFound", $"Conference with ID '{query.ConferenceId}' was not found."));
+            return null;
         }
 
         var sessions = dbContext.Sessions
@@ -39,6 +57,6 @@ public sealed class GetAllSessionsQueryHandler(IAppDbContext dbContext)
                 s.Speaker.FirstName + " " + s.Speaker.LastName))
             .ToListAsync(cancellationToken);
 
-        return Result.Success(new PagedResult<SessionListItemResponse>(items, totalCount, query.Page, query.PageSize));
+        return new PagedResult<SessionListItemResponse>(items, totalCount, query.Page, query.PageSize);
     }
 }
