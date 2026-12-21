@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Rooms.Create;
 
-public sealed class CreateRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class CreateRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<CreateRoomCommand, CreateRoomResponse>
 {
     public async Task<Result<CreateRoomResponse>> Handle(CreateRoomCommand command, CancellationToken cancellationToken = default)
@@ -42,6 +43,7 @@ public sealed class CreateRoomCommandHandler(IAppDbContext dbContext, ICurrentUs
 
         dbContext.Rooms.Add(room);
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
 
         return Result.Success(new CreateRoomResponse(room.Id, room.ConferenceId, room.Name, room.Capacity));
     }
