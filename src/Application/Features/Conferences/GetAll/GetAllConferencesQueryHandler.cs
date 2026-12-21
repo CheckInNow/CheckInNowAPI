@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Common;
@@ -5,10 +6,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.GetAll;
 
-public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext)
+public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext, ICacheService cache)
     : IQueryHandler<GetAllConferencesQuery, PagedResult<ConferenceListItemResponse>>
 {
     public async Task<Result<PagedResult<ConferenceListItemResponse>>> Handle(GetAllConferencesQuery query, CancellationToken cancellationToken = default)
+    {
+        var search = query.Search?.Trim().ToLowerInvariant();
+        var key = $"conferences:list:{query.Page}:{query.PageSize}:{query.Status}:{search}";
+
+        var pagedResult = await cache.GetOrCreateAsync(
+            key,
+            ct => LoadAsync(query, ct),
+            [CacheTags.Conferences],
+            expiration: null,
+            cancellationToken);
+
+        return Result.Success(pagedResult);
+    }
+
+    private async Task<PagedResult<ConferenceListItemResponse>> LoadAsync(GetAllConferencesQuery query, CancellationToken cancellationToken)
     {
         var conferences = dbContext.Conferences
             .Where(c => c.DeletedAt == null);
@@ -33,7 +49,6 @@ public sealed class GetAllConferencesQueryHandler(IAppDbContext dbContext)
                 c.EndDate, c.Location, c.ParticipantLimit))
             .ToListAsync(cancellationToken);
 
-        var pagedResult = new PagedResult<ConferenceListItemResponse>(items, totalCount, query.Page, query.PageSize);
-        return Result.Success(pagedResult);
+        return new PagedResult<ConferenceListItemResponse>(items, totalCount, query.Page, query.PageSize);
     }
 }
