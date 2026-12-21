@@ -30,23 +30,17 @@ public sealed class ChangePasswordCommandHandler(
             return Result.Failure<TokenResponse>(Error.Forbidden("Auth.LockedOut", "Account is locked out."));
         }
 
-        var hasPassword = await userManager.HasPasswordAsync(user);
+        if (!await userManager.HasPasswordAsync(user))
+        {
+            return Result.Failure<TokenResponse>(Error.Conflict("Password.NotSet", "Use forgot password to set a password."));
+        }
 
-        if (hasPassword && string.IsNullOrWhiteSpace(request.CurrentPassword))
+        if (string.IsNullOrWhiteSpace(request.CurrentPassword))
         {
             return Result.Failure<TokenResponse>(Error.Validation("Auth.CurrentPasswordRequired", "Current password is required."));
         }
 
-        IdentityResult result;
-
-        if (hasPassword)
-        {
-            result = await userManager.ChangePasswordAsync(user, request.CurrentPassword!, request.NewPassword);
-        }
-        else
-        {
-            result = await userManager.AddPasswordAsync(user, request.NewPassword);
-        }
+        var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
 
         if (result.Succeeded)
         {

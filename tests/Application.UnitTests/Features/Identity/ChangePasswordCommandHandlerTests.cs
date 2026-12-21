@@ -51,7 +51,7 @@ public sealed class ChangePasswordCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_Should_Set_Password_When_Account_Has_No_Password()
+    public async Task Handle_Should_Return_Conflict_When_Account_Has_No_Password()
     {
         // Arrange
         _userManager.HasPasswordAsync(_user).Returns(false);
@@ -61,10 +61,12 @@ public sealed class ChangePasswordCommandHandlerTests
         var result = await _handler.Handle(command, TestContext.Current.CancellationToken);
 
         // Assert
-        result.IsSuccess.Should().BeTrue();
-        result.Value.Should().Be(_tokenResponse);
-        await _userManager.Received(1).AddPasswordAsync(_user, NewPassword);
+        result.IsFailure.Should().BeTrue();
+        result.Error!.Type.Should().Be(ErrorType.Conflict);
+        result.Error.Code.Should().Be("Password.NotSet");
+        await _userManager.DidNotReceive().AddPasswordAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>());
         await _userManager.DidNotReceive().ChangePasswordAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>(), Arg.Any<string>());
+        await _tokens.DidNotReceive().GenerateTokenAsync(Arg.Any<ApplicationUser>(), Arg.Any<CancellationToken>());
     }
 
     [Theory]

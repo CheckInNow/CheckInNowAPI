@@ -85,7 +85,7 @@ public static class IdentityEndpoints
 
         group.MapPost("/change-password", ChangePassword)
             .WithName("ChangePassword")
-            .WithSummary("Change or set the current user's password. " +
+            .WithSummary("Change the current user's password. Accounts without a password set it through forgot password. " +
             "Returns new tokens; the previous refresh token stops working.")
             .RequireRateLimiting(RateLimitPolicies.ChangePassword)
             .Produces<TokenResponse>(StatusCodes.Status200OK)
@@ -93,6 +93,7 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .Produces(StatusCodes.Status429TooManyRequests)
             .RequireAuthorization();
     }
