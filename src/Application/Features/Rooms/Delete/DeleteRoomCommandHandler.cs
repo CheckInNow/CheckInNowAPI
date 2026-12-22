@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Rooms.Delete;
 
-public sealed class DeleteRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class DeleteRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<DeleteRoomCommand>
 {
     public async Task<Result> Handle(DeleteRoomCommand command, CancellationToken cancellationToken = default)
@@ -39,6 +40,7 @@ public sealed class DeleteRoomCommandHandler(IAppDbContext dbContext, ICurrentUs
         room.DeletedAt = DateTimeOffset.UtcNow;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
         return Result.Success();
     }
 }

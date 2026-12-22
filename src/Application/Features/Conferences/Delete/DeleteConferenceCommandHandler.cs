@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using MediatR;
 
 namespace Application.Features.Conferences.Delete;
 
-public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, IPublisher publisher)
+public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, IPublisher publisher, ICacheService cache)
     : ICommandHandler<DeleteConferenceCommand>
 {
     public async Task<Result> Handle(DeleteConferenceCommand command, CancellationToken cancellationToken = default)
@@ -28,6 +29,7 @@ public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICur
         conference.DeletedAt = now;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conferences, CacheTags.Conference(command.Id)], cancellationToken);
 
         if (conference.EndDate > now)
         {

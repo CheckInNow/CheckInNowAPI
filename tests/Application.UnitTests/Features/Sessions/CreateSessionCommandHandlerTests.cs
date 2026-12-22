@@ -24,7 +24,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -48,7 +48,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker) with { Description = null }, TestContext.Current.CancellationToken);
@@ -64,7 +64,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
         var plusTwo = TimeSpan.FromHours(2);
         var command = Command(conference, room, speaker) with
         {
@@ -90,7 +90,7 @@ public sealed class CreateSessionCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -107,7 +107,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker) with { ConferenceId = Guid.NewGuid() }, TestContext.Current.CancellationToken);
@@ -126,7 +126,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -144,7 +144,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, _, speaker) = await SeedAsync(dbContext);
         var other = await SeedConferenceAsync(dbContext);
         var foreignRoom = await SeedRoomAsync(dbContext, other.Id, "Foreign");
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, foreignRoom, speaker), TestContext.Current.CancellationToken);
@@ -163,7 +163,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, _) = await SeedAsync(dbContext);
         var other = await SeedConferenceAsync(dbContext);
         var foreignSpeaker = await SeedSpeakerAsync(dbContext, other.Id, "Foreign", "Speaker");
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, foreignSpeaker), TestContext.Current.CancellationToken);
@@ -180,7 +180,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
         var command = Command(conference, room, speaker) with { StartTime = ConferenceStart.AddHours(-1), EndTime = At(10) };
 
         // Act
@@ -199,7 +199,7 @@ public sealed class CreateSessionCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var (conference, room, speaker) = await SeedAsync(dbContext);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
         var command = Command(conference, room, speaker) with { StartTime = ConferenceEnd.AddHours(-1), EndTime = ConferenceEnd.AddHours(1) };
 
         // Act
@@ -218,7 +218,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         var otherSpeaker = await SeedSpeakerAsync(dbContext, conference.Id, "Anna", "Nowak");
         await SeedSessionAsync(dbContext, conference, room, otherSpeaker, At(10, 30), At(11, 30));
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -237,7 +237,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         var otherSpeaker = await SeedSpeakerAsync(dbContext, conference.Id, "Anna", "Nowak");
         await SeedSessionAsync(dbContext, conference, room, otherSpeaker, At(9), At(10));
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -255,7 +255,7 @@ public sealed class CreateSessionCommandHandlerTests
         var roomB = await SeedRoomAsync(dbContext, conference.Id, "Room B");
         var otherSpeaker = await SeedSpeakerAsync(dbContext, conference.Id, "Anna", "Nowak");
         await SeedSessionAsync(dbContext, conference, roomB, otherSpeaker, At(10), At(11));
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -274,7 +274,7 @@ public sealed class CreateSessionCommandHandlerTests
         var deleted = await SeedSessionAsync(dbContext, conference, room, otherSpeaker, At(10), At(11));
         deleted.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -291,7 +291,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         var roomB = await SeedRoomAsync(dbContext, conference.Id, "Room B");
         await SeedSessionAsync(dbContext, conference, roomB, speaker, At(10, 30), At(11, 30));
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -309,7 +309,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         room.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);
@@ -328,7 +328,7 @@ public sealed class CreateSessionCommandHandlerTests
         var (conference, room, speaker) = await SeedAsync(dbContext);
         speaker.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new CreateSessionCommandHandler(dbContext, _currentUser);
+        var handler = new CreateSessionCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(Command(conference, room, speaker), TestContext.Current.CancellationToken);

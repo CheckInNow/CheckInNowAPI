@@ -141,7 +141,7 @@ Elementy zaplanowane na Sprint 6 i realizowane tylko przy wolnej pojemności; ni
 
 - **Backend:** .NET 10, ASP.NET Core Minimal APIs, Clean Architecture (Domain, Application, Infrastructure, Api), CQRS z MediatR, walidacja FluentValidation, wzorzec Result i ProblemDetails – [ADR-001](adr/ADR-001-architektura.md), [ADR-004](adr/ADR-004-api.md).
 - **Baza danych:** PostgreSQL 18 z EF Core. Nakładanie się wystąpień w sali dodatkowo blokowane ograniczeniem `EXCLUDE USING gist` na przedziałach czasu – [ADR-002](adr/ADR-002-baza-danych.md).
-- **Cache:** Redis jako L2 dla HybridCache.
+- **Cache:** HybridCache, Redis jako opcjonalny L2 – [ADR-010](adr/ADR-010-cache.md).
 - **Uwierzytelnianie:** ASP.NET Core Identity, JWT z refresh tokenem, logowanie przez Google, blokada konta po 5 nieudanych próbach logowania na 15 minut – [ADR-003](adr/ADR-003-uwierzytelnianie.md).
 - **E-mail:** Mailgun (produkcja), Mailpit (lokalnie). Link potwierdzający jest ważny 24 godziny, niepotwierdzone konta są usuwane po 7 dniach.
 - **Dokumentacja API:** OpenAPI (`Microsoft.AspNetCore.OpenApi`) z interfejsem Scalar.

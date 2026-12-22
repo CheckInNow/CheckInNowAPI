@@ -25,7 +25,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         speaker.Bio = "Old bio";
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -45,7 +45,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -67,7 +67,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         speaker.Bio = "Old bio";
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -86,7 +86,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -104,7 +104,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -125,7 +125,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         speaker.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -144,7 +144,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var other = await SeedConferenceAsync(dbContext);
         var foreignSpeaker = await SeedSpeakerAsync(dbContext, other.Id);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -165,7 +165,7 @@ public sealed class UpdateSpeakerCommandHandlerTests
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser);
+        var handler = new UpdateSpeakerCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(

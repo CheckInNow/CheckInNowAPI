@@ -27,7 +27,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -44,7 +44,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -64,7 +64,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         conference.StartDate = DateTimeOffset.UtcNow.AddDays(-3);
         conference.EndDate = DateTimeOffset.UtcNow.AddDays(-2);
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -82,7 +82,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);
@@ -99,7 +99,7 @@ public sealed class DeleteConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -117,7 +117,7 @@ public sealed class DeleteConferenceCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow.AddDays(-1);
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher);
+        var handler = new DeleteConferenceCommandHandler(dbContext, _currentUser, _publisher, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteConferenceCommand(conference.Id), TestContext.Current.CancellationToken);

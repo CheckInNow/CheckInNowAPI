@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Sessions.Create;
 
-public sealed class CreateSessionCommandHandler(IAppDbContext context, ICurrentUser currentUser)
+public sealed class CreateSessionCommandHandler(IAppDbContext context, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<CreateSessionCommand, CreateSessionResponse>
 {
     public async Task<Result<CreateSessionResponse>> Handle(CreateSessionCommand command, CancellationToken cancellationToken)
@@ -82,6 +83,7 @@ public sealed class CreateSessionCommandHandler(IAppDbContext context, ICurrentU
 
         context.Sessions.Add(session);
         await context.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
 
         return Result.Success(new CreateSessionResponse(
             session.Id,

@@ -55,3 +55,5 @@ Model relacyjny odpowiada domenie aplikacji, a PostgreSQL zapewnia spójność d
 - schemat bazy jest wersjonowany razem z kodem,
 - Redis to dodatkowy element infrastruktury do utrzymania,
 - cache'owanie wymaga określenia zasad odświeżania danych po zmianach.
+
+Zasady cache'owania i opcjonalny Redis opisuje [ADR-010](ADR-010-cache.md).

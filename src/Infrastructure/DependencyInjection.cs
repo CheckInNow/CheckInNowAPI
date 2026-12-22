@@ -1,5 +1,6 @@
 
 using System.Text;
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Email;
 using Application.Abstractions.Identity;
@@ -10,6 +11,7 @@ using Azure.Identity;
 using Domain.Constants;
 using Domain.Entities;
 using Infrastructure.BackgroundServices;
+using Infrastructure.Caching;
 using Infrastructure.Email;
 using Infrastructure.Identity;
 using Infrastructure.Logs;
@@ -112,6 +114,8 @@ public static class DependencyInjection
                 LocalCacheExpiration = TimeSpan.FromMinutes(2)
             };
         });
+
+        services.AddSingleton<ICacheService, HybridCacheService>();
     }
 
     private static void AddEmail(this IServiceCollection services, IConfiguration configuration)

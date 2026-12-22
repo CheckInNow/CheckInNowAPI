@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Conferences.Update;
 
-public sealed class UpdateConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class UpdateConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<UpdateConferenceCommand>
 {
     public async Task<Result> Handle(UpdateConferenceCommand command, CancellationToken cancellationToken = default)
@@ -63,6 +64,7 @@ public sealed class UpdateConferenceCommandHandler(IAppDbContext dbContext, ICur
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conferences, CacheTags.Conference(command.Id)], cancellationToken);
         return Result.Success();
     }
 }

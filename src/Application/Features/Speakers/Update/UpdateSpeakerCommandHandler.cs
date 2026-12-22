@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Speakers.Update;
 
-public sealed class UpdateSpeakerCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class UpdateSpeakerCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<UpdateSpeakerCommand>
 {
     public async Task<Result> Handle(UpdateSpeakerCommand command, CancellationToken cancellationToken = default)
@@ -44,6 +45,7 @@ public sealed class UpdateSpeakerCommandHandler(IAppDbContext dbContext, ICurren
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
         return Result.Success();
     }
 }

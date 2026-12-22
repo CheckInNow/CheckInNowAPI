@@ -23,7 +23,7 @@ public sealed class DeleteRoomCommandHandlerTests
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);
@@ -43,7 +43,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         var speaker = await SeedSpeakerAsync(dbContext, conference.Id);
         await SeedSessionAsync(dbContext, conference, room, speaker, At(10), At(11));
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);
@@ -66,7 +66,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var session = await SeedSessionAsync(dbContext, conference, room, speaker, At(10), At(11));
         session.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);
@@ -84,7 +84,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var room = await SeedRoomAsync(dbContext, conference.Id);
         _currentUser.UserId.Returns(Guid.NewGuid());
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);
@@ -104,7 +104,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         room.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);
@@ -122,7 +122,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         var other = await SeedConferenceAsync(dbContext);
         var foreignRoom = await SeedRoomAsync(dbContext, other.Id);
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, foreignRoom.Id), TestContext.Current.CancellationToken);
@@ -142,7 +142,7 @@ public sealed class DeleteRoomCommandHandlerTests
         var room = await SeedRoomAsync(dbContext, conference.Id);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser);
+        var handler = new DeleteRoomCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new DeleteRoomCommand(conference.Id, room.Id), TestContext.Current.CancellationToken);

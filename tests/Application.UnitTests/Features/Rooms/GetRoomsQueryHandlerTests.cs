@@ -20,7 +20,7 @@ public sealed class GetRoomsQueryHandlerTests
             new Room { ConferenceId = conference.Id, Name = "A", Capacity = 30 },
             new Room { ConferenceId = other.Id, Name = "Other" });
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetRoomsQueryHandler(dbContext);
+        var handler = new GetRoomsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetRoomsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -37,7 +37,7 @@ public sealed class GetRoomsQueryHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         var conference = await SeedConferenceAsync(dbContext);
-        var handler = new GetRoomsQueryHandler(dbContext);
+        var handler = new GetRoomsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetRoomsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -52,7 +52,7 @@ public sealed class GetRoomsQueryHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new GetRoomsQueryHandler(dbContext);
+        var handler = new GetRoomsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetRoomsQuery(Guid.NewGuid()), TestContext.Current.CancellationToken);
@@ -70,7 +70,7 @@ public sealed class GetRoomsQueryHandlerTests
         var conference = await SeedConferenceAsync(dbContext);
         conference.DeletedAt = DateTimeOffset.UtcNow;
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetRoomsQueryHandler(dbContext);
+        var handler = new GetRoomsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetRoomsQuery(conference.Id), TestContext.Current.CancellationToken);
@@ -90,7 +90,7 @@ public sealed class GetRoomsQueryHandlerTests
             new Room { ConferenceId = conference.Id, Name = "Active" },
             new Room { ConferenceId = conference.Id, Name = "Deleted", DeletedAt = DateTimeOffset.UtcNow });
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetRoomsQueryHandler(dbContext);
+        var handler = new GetRoomsQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetRoomsQuery(conference.Id), TestContext.Current.CancellationToken);

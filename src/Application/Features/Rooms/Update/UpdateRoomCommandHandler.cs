@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Features.Rooms.Update;
 
-public sealed class UpdateRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class UpdateRoomCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<UpdateRoomCommand>
 {
     public async Task<Result> Handle(UpdateRoomCommand command, CancellationToken cancellationToken = default)
@@ -50,6 +51,7 @@ public sealed class UpdateRoomCommandHandler(IAppDbContext dbContext, ICurrentUs
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
         return Result.Success();
     }
 }

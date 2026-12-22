@@ -16,7 +16,7 @@ public sealed class GetAllConferencesQueryHandlerTests
         await SeedConferenceAsync(dbContext, "Past", StartInDays(-10));
         await SeedConferenceAsync(dbContext, "Future", StartInDays(5));
         await SeedConferenceAsync(dbContext, "Deleted", StartInDays(6), deleted: true);
-        var handler = new GetAllConferencesQueryHandler(dbContext);
+        var handler = new GetAllConferencesQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllConferencesQuery(), TestContext.Current.CancellationToken);
@@ -37,7 +37,7 @@ public sealed class GetAllConferencesQueryHandlerTests
         await SeedConferenceAsync(dbContext, "Ongoing", StartInDays(-0.5));
         await SeedConferenceAsync(dbContext, "Sooner", StartInDays(5));
         await SeedConferenceAsync(dbContext, "DeletedFuture", StartInDays(7), deleted: true);
-        var handler = new GetAllConferencesQueryHandler(dbContext);
+        var handler = new GetAllConferencesQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -59,7 +59,7 @@ public sealed class GetAllConferencesQueryHandlerTests
         await SeedConferenceAsync(dbContext, "Ongoing", StartInDays(-0.5));
         await SeedConferenceAsync(dbContext, "Future", StartInDays(5));
         await SeedConferenceAsync(dbContext, "DeletedPast", StartInDays(-7), deleted: true);
-        var handler = new GetAllConferencesQueryHandler(dbContext);
+        var handler = new GetAllConferencesQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -80,7 +80,7 @@ public sealed class GetAllConferencesQueryHandlerTests
         await SeedConferenceAsync(dbContext, "Future2", StartInDays(6));
         await SeedConferenceAsync(dbContext, "Future3", StartInDays(7));
         await SeedConferenceAsync(dbContext, "Past", StartInDays(-10));
-        var handler = new GetAllConferencesQueryHandler(dbContext);
+        var handler = new GetAllConferencesQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(
@@ -125,7 +125,7 @@ public sealed class GetAllConferencesQueryHandlerTests
                 OrganizerId = Guid.NewGuid()
             });
         await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
-        var handler = new GetAllConferencesQueryHandler(dbContext);
+        var handler = new GetAllConferencesQueryHandler(dbContext, new TestCacheService());
 
         // Act
         var result = await handler.Handle(new GetAllConferencesQuery(Search: search), TestContext.Current.CancellationToken);

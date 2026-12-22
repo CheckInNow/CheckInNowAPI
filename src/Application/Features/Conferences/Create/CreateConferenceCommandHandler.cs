@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Messaging;
@@ -6,7 +7,7 @@ using Domain.Entities;
 
 namespace Application.Features.Conferences.Create;
 
-public sealed class CreateConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser)
+public sealed class CreateConferenceCommandHandler(IAppDbContext dbContext, ICurrentUser currentUser, ICacheService cache)
     : ICommandHandler<CreateConferenceCommand, CreateConferenceResponse>
 {
     public async Task<Result<CreateConferenceResponse>> Handle(CreateConferenceCommand command, CancellationToken cancellationToken = default)
@@ -29,6 +30,7 @@ public sealed class CreateConferenceCommandHandler(IAppDbContext dbContext, ICur
 
         dbContext.Conferences.Add(conference);
         await dbContext.SaveChangesAsync(cancellationToken);
+        await cache.RemoveByTagAsync([CacheTags.Conferences], cancellationToken);
 
         return Result.Success(new CreateConferenceResponse(
             conference.Id,

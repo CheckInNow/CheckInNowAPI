@@ -22,7 +22,7 @@ public sealed class CreateConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
         var command = ValidCommand();
 
         // Act
@@ -43,7 +43,7 @@ public sealed class CreateConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         await handler.Handle(ValidCommand() with { Description = null }, TestContext.Current.CancellationToken);
@@ -57,7 +57,7 @@ public sealed class CreateConferenceCommandHandlerTests
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
-        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
         var start = new DateTimeOffset(2027, 5, 10, 10, 0, 0, TimeSpan.FromHours(2));
         var command = ValidCommand() with { StartDate = start, EndDate = start.AddDays(1) };
 
@@ -76,7 +76,7 @@ public sealed class CreateConferenceCommandHandlerTests
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
         _currentUser.UserId.Returns((Guid?)null);
-        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser);
+        var handler = new CreateConferenceCommandHandler(dbContext, _currentUser, new TestCacheService());
 
         // Act
         var result = await handler.Handle(ValidCommand(), TestContext.Current.CancellationToken);

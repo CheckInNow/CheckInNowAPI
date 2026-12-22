@@ -1,3 +1,4 @@
+using Application.Abstractions.Caching;
 using Application.Abstractions.Data;
 using Application.Features.Conferences.Delete;
 using Application.Features.Users.Ban;
@@ -10,7 +11,8 @@ namespace Application.Features.Conferences.DeleteOnBan;
 public sealed class DeleteConferencesOnUserBannedHandler(
     IAppDbContext dbContext,
     IPublisher publisher,
-    ILogger<DeleteConferencesOnUserBannedHandler> logger) : INotificationHandler<UserBannedEvent>
+    ILogger<DeleteConferencesOnUserBannedHandler> logger,
+    ICacheService cache) : INotificationHandler<UserBannedEvent>
 {
     public async Task Handle(UserBannedEvent notification, CancellationToken cancellationToken)
     {
@@ -33,6 +35,9 @@ public sealed class DeleteConferencesOnUserBannedHandler(
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        var tags = new List<string> { CacheTags.Conferences };
+        tags.AddRange(conferences.Select(c => CacheTags.Conference(c.Id)));
+        await cache.RemoveByTagAsync(tags, cancellationToken);
 
         logger.LogInformation(
             "Deleted {Count} active conferences of banned organizer {UserId}", conferences.Count, notification.UserId);
