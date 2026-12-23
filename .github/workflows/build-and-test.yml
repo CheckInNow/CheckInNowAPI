@@ -27,4 +27,6 @@ jobs:
         run: dotnet build src/CheckInNow.slnx --no-restore --configuration Release --warnaserror
 
       - name: Test
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"
         run: dotnet test src/CheckInNow.slnx --no-build --configuration Release --verbosity minimal

@@ -12,5 +12,6 @@
   <Folder Name="/tests/">
     <Project Path="../tests/Application.UnitTests/UnitTests.csproj" />
     <Project Path="../tests/Architecture.Tests/Tests.csproj" />
+    <Project Path="../tests/Api.IntegrationTests/IntegrationTests.csproj" />
   </Folder>
 </Solution>
