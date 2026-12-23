@@ -16,7 +16,7 @@ public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
             await using var transaction = await context.Database.BeginTransactionAsync(ct);
             var result = await operation();
             await transaction.CommitAsync(ct);
-                
+
             return result;
         }, cancellationToken);
     }
