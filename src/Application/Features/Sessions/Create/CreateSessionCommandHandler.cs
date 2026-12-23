@@ -82,7 +82,29 @@ public sealed class CreateSessionCommandHandler(IAppDbContext context, ICurrentU
         };
 
         context.Sessions.Add(session);
-        await context.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            var roomBusyNow = await context.Sessions.AnyAsync(s =>
+                s.RoomId == command.RoomId
+                && s.Id != session.Id
+                && s.DeletedAt == null
+                && session.StartTime < s.EndTime
+                && session.EndTime > s.StartTime,
+                cancellationToken);
+
+            if (!roomBusyNow)
+            {
+                throw;
+            }
+
+            return Result.Failure<CreateSessionResponse>(Error.Validation("Session.RoomOverlapping", "Session time overlaps with an existing session in the same room."));
+        }
+
         await cache.RemoveByTagAsync([CacheTags.Conference(command.ConferenceId)], cancellationToken);
 
         return Result.Success(new CreateSessionResponse(
