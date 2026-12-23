@@ -1,5 +1,5 @@
 using System.Net.Http.Headers;
-using Api.IntegrationTests.Fakes;
+using IntegrationTests.Fakes;
 using Application.Abstractions.Email;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Logs;
@@ -16,7 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.PostgreSql;
 
-namespace Api.IntegrationTests;
+namespace IntegrationTests;
 
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {

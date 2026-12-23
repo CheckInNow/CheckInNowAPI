@@ -1,4 +1,4 @@
-namespace Api.IntegrationTests;
+namespace IntegrationTests;
 
 [CollectionDefinition(nameof(IntegrationTestCollection))]
 public sealed class IntegrationTestCollection : ICollectionFixture<ApiFactory>;
