@@ -64,5 +64,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 14 – suma elementów backlogu: BE-07 (#13): 2, BE-10 (#19): 5, BE-16 (#31): 2, BE-24 (#50): 2, FE-15 (Front#15): 3
-- **Status:** backend – częściowo (pozostało: BE-24); frontend – FE-15 – Backlog
+- **Status:** backend – Done; frontend – FE-15 – Backlog
 - **Sprint docelowy:** Sprint 6

@@ -7,6 +7,7 @@ using Infrastructure;
 using Infrastructure.Persistence;
 using Scalar.AspNetCore;
 using Serilog;
+using Serilog.Events;
 using ServiceDefaults;
 
 Log.Logger = new LoggerConfiguration()
@@ -130,7 +131,23 @@ try
     var app = builder.Build();
 
     // Request logging must wrap the exception handler to log the real status code (e.g. 400 for validation errors)
-    app.UseSerilogRequestLogging();
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.GetLevel = (httpContext, _, exception) =>
+        {
+            if (exception is not null || httpContext.Response.StatusCode >= StatusCodes.Status500InternalServerError)
+            {
+                return LogEventLevel.Error;
+            }
+
+            if (httpContext.Request.Path.StartsWithSegments("/api/admin/logs"))
+            {
+                return LogEventLevel.Debug;
+            }
+
+            return LogEventLevel.Information;
+        };
+    });
 
     // Global exception handler
     app.UseExceptionHandler();

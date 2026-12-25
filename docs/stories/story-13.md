@@ -8,13 +8,13 @@
 
 ## Kryteria akceptacji
 
-- [ ] Statystyki widzi tylko właściciel konferencji.
-- [ ] Statystyki zawierają liczbę zapisanych osób.
-- [ ] Statystyki zawierają liczbę osób, które faktycznie pojawiły się na konferencji, oraz procent obecnych względem zapisanych.
-- [ ] Dla każdego wystąpienia widoczna jest frekwencja (liczba osób z check-inem na wystąpienie).
-- [ ] Dla każdego wystąpienia widoczna jest średnia ocena i liczba ocen.
-- [ ] Wystąpienia bez ocen są oznaczone jako „brak ocen”, a nie średnią 0.
-- [ ] Statystyki są dostępne w trakcie i po zakończeniu konferencji.
+- [x] Statystyki widzi tylko właściciel konferencji.
+- [x] Statystyki zawierają liczbę zapisanych osób.
+- [x] Statystyki zawierają liczbę osób, które faktycznie pojawiły się na konferencji, oraz procent obecnych względem zapisanych.
+- [x] Dla każdego wystąpienia widoczna jest frekwencja (liczba osób z check-inem na wystąpienie).
+- [x] Dla każdego wystąpienia widoczna jest średnia ocena i liczba ocen.
+- [x] Wystąpienia bez ocen są oznaczone jako „brak ocen”, a nie średnią 0.
+- [x] Statystyki są dostępne w trakcie i po zakończeniu konferencji.
 
 ## Scenariusze (Given – When – Then)
 
@@ -58,5 +58,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 8 – suma elementów backlogu: BE-27 (#52): 5, FE-14 (Front#14): 3
-- **Status:** backend – Backlog; frontend – FE-14 – Backlog
+- **Status:** backend – Done; frontend – FE-14 – Backlog
 - **Sprint docelowy:** Sprint 6

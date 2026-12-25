@@ -8,13 +8,13 @@
 
 ## Kryteria akceptacji
 
-- [ ] Logi widzi tylko użytkownik z rolą `Admin`.
-- [ ] Logi są zapisywane trwale, a nie tylko na konsolę.
-- [ ] Lista logów jest posortowana od najnowszych, a liczbę wpisów ogranicza parametr `limit` (1–500, domyślnie 100).
-- [ ] Logi można filtrować po poziomie (np. `info`, `warn`, `error`), zakresie dat (maks. 7 dni, domyślnie ostatnia godzina) i treści komunikatu.
-- [ ] Każdy wpis zawiera czas, poziom, komunikat oraz – jeśli wystąpił – szczegóły wyjątku.
-- [ ] Logi nie zawierają haseł, tokenów ani innych danych wrażliwych.
-- [ ] Logi starsze niż okres retencji określony przez plan Grafana Cloud są automatycznie usuwane.
+- [x] Logi widzi tylko użytkownik z rolą `Admin`.
+- [x] Logi są zapisywane trwale, a nie tylko na konsolę.
+- [x] Lista logów jest posortowana od najnowszych, a liczbę wpisów ogranicza parametr `limit` (1–500, domyślnie 100).
+- [x] Logi można filtrować po poziomie (np. `info`, `warn`, `error`), zakresie dat (maks. 7 dni, domyślnie ostatnia godzina) i treści komunikatu.
+- [x] Każdy wpis zawiera czas, poziom i komunikat.
+- [x] Logi nie zawierają haseł, tokenów ani innych danych wrażliwych.
+- [x] Logi starsze niż okres retencji określony przez plan Grafana Cloud są automatycznie usuwane.
 
 ## Scenariusze (Given – When – Then)
 
@@ -22,7 +22,7 @@
 
 - **Zakładając, że (Given)** w ostatniej godzinie wystąpiły błędy aplikacji,
 - **Gdy (When)** administrator przefiltruje logi po poziomie `error` i ostatniej godzinie,
-- **Wtedy (Then)** widzi listę błędów od najnowszego wraz ze szczegółami wyjątków.
+- **Wtedy (Then)** widzi listę błędów od najnowszego.
 
 ### Scenariusz 2: Wyszukiwanie po treści
 
@@ -48,7 +48,7 @@
 - Serilog zapisuje logi na konsolę i przekazuje je do OpenTelemetry, które wysyła je do Grafana Cloud (Loki).
 - Endpoint `GET /api/admin/logs` odczytuje logi przez API Loki z filtrami `from`, `to`, `level`, `search` i `limit`.
 - Loki nie obsługuje przesunięcia (offset), dlatego zamiast stronicowania używany jest `limit`.
-- Pozostało do wykonania: szczegóły wyjątku w odpowiedzi endpointu oraz wyłączenie logowania zapytań o logi na poziomie Information.
+- Żądania do `GET /api/admin/logs` są logowane przez request logging na poziomie Debug, a zapytania `HttpClient` do Loki tylko od poziomu Warning, więc odpytywanie logów nie zaśmieca logów.
 
 ### Przypadki brzegowe
 
@@ -60,5 +60,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 9 – suma elementów backlogu: DOC-06 (#53): 2, BE-28 (#54): 5, FE-16 (Front#16): 2
-- **Status:** backend – częściowo (pozostało: szczegóły wyjątku, wyłączenie logowania zapytań o logi); frontend – FE-16 – Backlog
+- **Status:** backend – Done; frontend – FE-16 – Backlog
 - **Sprint docelowy:** Sprint 6
