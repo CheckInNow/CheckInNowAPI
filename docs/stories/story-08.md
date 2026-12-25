@@ -13,7 +13,7 @@
 - [x] Bilet może pobrać tylko użytkownik, którego dotyczy zapis.
 - [x] Bilet usuniętej konferencji nie jest dostępny.
 - [ ] Frontend wyświetla kod biletu jako czytelny kod QR dostosowany do ekranu telefonu.
-- [ ] Uczestnik widzi listę swoich zapisów i może z niej otworzyć bilet (BE-18, issue #36).
+- [x] Uczestnik widzi listę swoich zapisów i może z niej otworzyć bilet (BE-18, issue #36).
 
 ## Scenariusze (Given – When – Then)
 
@@ -58,5 +58,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 6 – suma elementów backlogu: BE-15 (#33): 2, BE-18 (#36): 2, FE-09 (Front#9): 2
-- **Status:** backend – częściowo (pozostało: BE-18); frontend – FE-09 – Backlog
+- **Status:** backend – Done; frontend – FE-09 – Backlog
 - **Sprint docelowy:** Sprint 5

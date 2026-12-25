@@ -8,11 +8,11 @@
 
 ## Kryteria akceptacji
 
-- [ ] Ocenić można tylko wystąpienie, które już się zakończyło.
-- [ ] Ocenić może tylko uczestnik obecny na wystąpieniu (zarejestrowany check-in na wystąpienie – ustalenie z event stormingu).
-- [ ] Ocena jest liczbą całkowitą w skali 1–5 (skala do potwierdzenia).
-- [ ] Uczestnik może wystawić jedną ocenę danemu wystąpieniu i może ją zmienić.
-- [ ] Uczestnik widzi swoją ocenę przy wystąpieniu.
+- [x] Ocenić można tylko wystąpienie, które już się zakończyło.
+- [x] Ocenić może tylko uczestnik obecny na wystąpieniu (zarejestrowany check-in na wystąpienie – ustalenie z event stormingu).
+- [x] Ocena jest liczbą całkowitą w skali 1–5.
+- [x] Uczestnik może wystawić jedną ocenę danemu wystąpieniu i może ją zmienić.
+- [x] Uczestnik widzi swoją ocenę przy wystąpieniu.
 
 ## Scenariusze (Given – When – Then)
 
@@ -61,5 +61,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 7 – suma elementów backlogu: BE-26 (#51): 5, FE-13 (Front#13): 2
-- **Status:** backend – Backlog; frontend – FE-13 – Backlog
+- **Status:** backend – Done; frontend – FE-13 – Backlog
 - **Sprint docelowy:** Sprint 6

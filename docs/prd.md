@@ -73,19 +73,19 @@ CheckInNow łączy zapisy, agendę, bilety QR, check-in i statystyki w jednym sy
 | -- | ---------- | --------- | ------------ | --------------- | --------------- |
 | US-01 | [Rejestracja przez e-mail z potwierdzeniem adresu](stories/story-01.md) | M | 15 | Done | Sprint 3 |
 | US-02 | [Logowanie przez Google](stories/story-02.md) | M | 7 | Done | Sprint 3 |
-| US-03 | [Tworzenie i zarządzanie konferencją](stories/story-03.md) | M | 11 | Częściowo (BE-23) | Sprint 4 |
-| US-04 | [Dodawanie sal konferencyjnych](stories/story-04.md) | M | 8 (razem z US-05) | Częściowo (BE-29) | Sprint 6 |
-| US-05 | [Dodawanie prelegentów](stories/story-05.md) | M | 8 (razem z US-04) | Częściowo (BE-29) | Sprint 6 |
+| US-03 | [Tworzenie i zarządzanie konferencją](stories/story-03.md) | M | 11 | Done | Sprint 4 |
+| US-04 | [Dodawanie sal konferencyjnych](stories/story-04.md) | M | 8 (razem z US-05) | Done | Sprint 6 |
+| US-05 | [Dodawanie prelegentów](stories/story-05.md) | M | 8 (razem z US-04) | Done | Sprint 6 |
 | US-06 | [Budowanie agendy bez nakładania się wystąpień](stories/story-06.md) | M | 13 | Done | Sprint 4 |
 | US-07 | [Zapis na konferencję](stories/story-07.md) | M | 7 | Done | Sprint 4 |
-| US-08 | [Bilet z kodem QR](stories/story-08.md) | M | 6 | Częściowo (BE-18) | Sprint 5 |
-| US-09 | [Check-in uczestnika przez skanowanie kodu QR](stories/story-09.md) | M | 18 | In progress | Sprint 5 |
-| US-10 | [Własny plan konferencji (ulubione wystąpienia)](stories/story-10.md) | M | 6 | Backlog | Sprint 5 |
-| US-11 | [Ostrzeżenie o nakładających się ulubionych wystąpieniach](stories/story-11.md) | M | 3 | Backlog | Sprint 5 |
-| US-12 | [Ocenianie zakończonych wystąpień](stories/story-12.md) | M | 7 | Backlog | Sprint 6 |
-| US-13 | [Statystyki konferencji dla organizatora](stories/story-13.md) | M | 8 | Backlog | Sprint 6 |
-| US-14 | [Zarządzanie użytkownikami przez administratora](stories/story-14.md) | M | 14 | Częściowo (BE-24) | Sprint 6 |
-| US-15 | [Przeglądanie logów aplikacji przez administratora](stories/story-15.md) | M | 9 | Częściowo (szczegóły wyjątku, wyłączenie logowania zapytań o logi) | Sprint 6 |
+| US-08 | [Bilet z kodem QR](stories/story-08.md) | M | 6 | Done | Sprint 5 |
+| US-09 | [Check-in uczestnika przez skanowanie kodu QR](stories/story-09.md) | M | 18 | Done | Sprint 5 |
+| US-10 | [Własny plan konferencji (ulubione wystąpienia)](stories/story-10.md) | M | 6 | Done | Sprint 5 |
+| US-11 | [Ostrzeżenie o nakładających się ulubionych wystąpieniach](stories/story-11.md) | M | 3 | Done | Sprint 5 |
+| US-12 | [Ocenianie zakończonych wystąpień](stories/story-12.md) | M | 7 | Done | Sprint 6 |
+| US-13 | [Statystyki konferencji dla organizatora](stories/story-13.md) | M | 8 | Done | Sprint 6 |
+| US-14 | [Zarządzanie użytkownikami przez administratora](stories/story-14.md) | M | 14 | Done | Sprint 6 |
+| US-15 | [Przeglądanie logów aplikacji przez administratora](stories/story-15.md) | M | 9 | Done | Sprint 6 |
 
 Story Points historyjki to suma zaplanowanych elementów backlogu (backend i frontend). „Sprint docelowy” to sprint, w którym historyjka ma być ukończona razem z frontendem. Szczegółowy podział na elementy, priorytety (MoSCoW), estymacje i sprinty znajduje się w [backlogu](CheckInNowProject%20-%20Backlog.tsv).
 
@@ -158,24 +158,30 @@ Elementy zaplanowane na Sprint 6 i realizowane tylko przy wolnej pojemności; ni
 - **Kto może skanować bilety?** Obecnie operacje na konferencji może wykonywać tylko jej właściciel (organizator). Obsługa wejścia to często kilka osób.
   - *Ryzyko:* współdzielenie jednego konta organizatora przez kilka osób.
   - *Mitygacja:* przypisywanie do konferencji dodatkowych osób z uprawnieniem tylko do skanowania biletów (BE-20).
+  - *Status:* rozwiązane – obsługa wejścia (door staff) przypisywana do konferencji z uprawnieniem tylko do skanowania biletów (BE-20).
 - **Jaka jest skala ocen i czy ocena może zawierać komentarz?** Roboczo przyjęto skalę 1–5 bez komentarza.
   - *Ryzyko:* zmiana skali po zebraniu ocen utrudni porównywanie statystyk.
   - *Mitygacja:* ustalić skalę przed implementacją US-12.
+  - *Status:* rozwiązane – skala 1–5 bez komentarza, wymuszona walidacją i ograniczeniem `CHECK` w bazie (BE-26).
 - **Czy wejście na wystąpienie wymaga osobnego skanowania?** Event storming zakłada tabelę `SessionCheckIn`, a frekwencja na wystąpieniach i prawo do oceny zależą od skanowania przy sali.
   - *Ryzyko:* kolejki przy salach i dodatkowa obsługa przy każdym wystąpieniu.
   - *Mitygacja:* skanowanie przy sali tym samym widokiem skanera, z wyborem wystąpienia przez obsługę.
+  - *Status:* rozwiązane – osobny check-in na wystąpienie (`SessionCheckIn`), z którego korzystają frekwencja i prawo do oceny.
 - **Jak uczestnik znajduje swój bilet?** API zwraca identyfikator zapisu tylko w odpowiedzi na zapis, brakuje endpointu z listą zapisów bieżącego użytkownika.
   - *Ryzyko:* uczestnik nie odnajdzie biletu po ponownym zalogowaniu.
   - *Mitygacja:* endpoint „moje zapisy” ujęty w backlogu (BE-18, issue #36).
+  - *Status:* rozwiązane – lista zapisów bieżącego użytkownika (`GET /api/registrations/my`) z dostępem do biletu (BE-18).
 - **Słaby zasięg w miejscu konferencji.** Check-in offline jest poza zakresem.
   - *Ryzyko:* zatrzymanie wejścia przy awarii sieci.
   - *Mitygacja:* lekkie odpowiedzi API i zalecenie organizatorom zapewnienia Wi-Fi dla obsługi wejścia.
 - **Brak resetu hasła.** ADR-003 zakłada e-maile z resetem hasła, ale funkcja nie jest zaimplementowana.
   - *Ryzyko:* użytkownik bez dostępu do hasła traci dostęp do biletu.
   - *Mitygacja:* reset hasła ujęty w backlogu (BE-25).
+  - *Status:* rozwiązane – reset hasła przez e-mail (BE-25) oraz zmiana hasła dla zalogowanego użytkownika (BE-46).
 - **Brak konta administratora w produkcji.** Konto administratora tworzy obecnie tylko seeder w środowisku deweloperskim.
   - *Ryzyko:* funkcje administracyjne są niedostępne po wdrożeniu.
   - *Mitygacja:* utworzenie konta administratora z konfiguracji przy pierwszym uruchomieniu (BE-24).
+  - *Status:* rozwiązane – konto administratora tworzone przy starcie z konfiguracji `Admin__Email` i `Admin__Password` (BE-24).
 - **Harmonogram frontendu.** Cały frontend (43 SP) realizuje jedna osoba, a jej velocity nie jest jeszcze znane.
   - *Ryzyko:* niedokończone widoki w dniu oddania projektu.
   - *Mitygacja:* weryfikacja velocity po Sprincie 3 i ewentualne przesunięcie części widoków do zespołu backendowego.

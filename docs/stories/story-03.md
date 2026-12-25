@@ -16,7 +16,7 @@
 - [x] Usunięcie konferencji jest miękkie – dane pozostają w bazie, ale konferencja przestaje być widoczna.
 - [x] Lista i szczegóły konferencji są dostępne publicznie, bez logowania.
 - [x] Organizator widzi listę swoich konferencji.
-- [ ] Listę konferencji można filtrować na nadchodzące i zakończone (BE-23, issue #37).
+- [x] Listę konferencji można filtrować na nadchodzące i zakończone (BE-23, issue #37).
 
 ## Scenariusze (Given – When – Then)
 
@@ -65,5 +65,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 11 – suma elementów backlogu: BE-08 (#14): 5, BE-13 (#22): 1, BE-23 (#37): 2, FE-04 (Front#4): 3
-- **Status:** backend – częściowo (pozostało: BE-23); frontend – FE-04 – Backlog
+- **Status:** backend – Done; frontend – FE-04 – Backlog
 - **Sprint docelowy:** Sprint 4
