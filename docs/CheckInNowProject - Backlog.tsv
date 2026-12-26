@@ -20,11 +20,11 @@ BE-16 - Configure account lockout and separate temporary lockout from a ban	http
 BE-18 - Add my registrations endpoint	https://github.com/CheckInNow/CheckInNowAPI/issues/36	https://github.com/CheckInNow/CheckInNowAPI/pull/62		Must	2	Sprint 3	US-08
 FE-01 - Set up the frontend project (Vite, React, TypeScript, Tailwind, shadcn/ui, routing, API client)	https://github.com/CheckInNow/CheckInNowFront/issues/1			Must	5	Sprint 3	
 FE-02 - Add registration, login and email confirmation views	https://github.com/CheckInNow/CheckInNowFront/issues/2			Must	3	Sprint 3	US-01
-FE-03 - Add Google login	https://github.com/CheckInNow/CheckInNowFront/issues/3			Must	2	Sprint 3	US-02
 DOC-04 - Add tech stack component versions to ADR-005: Frontend	https://github.com/CheckInNow/CheckInNowAPI/issues/20	https://github.com/CheckInNow/CheckInNowAPI/pull/44		Could	1	Sprint 3	
 BE-19 - Add session check-in	https://github.com/CheckInNow/CheckInNowAPI/issues/39	https://github.com/CheckInNow/CheckInNowAPI/pull/63		Must	3	Sprint 4	US-09
 BE-21 - Add favorite sessions	https://github.com/CheckInNow/CheckInNowAPI/issues/41	https://github.com/CheckInNow/CheckInNowAPI/pull/68	1 / 1 (100%)	Must	3	Sprint 4	US-10
 BE-28 - Add persistent logs and the admin logs endpoint	https://github.com/CheckInNow/CheckInNowAPI/issues/54	https://github.com/CheckInNow/CheckInNowAPI/pull/73		Must	5	Sprint 4	US-15
+FE-03 - Add Google login	https://github.com/CheckInNow/CheckInNowFront/issues/3			Must	2	Sprint 4	US-02
 FE-04 - Add organizer views for creating and editing conferences	https://github.com/CheckInNow/CheckInNowFront/issues/4			Must	3	Sprint 4	US-03
 FE-05 - Add room management view	https://github.com/CheckInNow/CheckInNowFront/issues/5			Must	1	Sprint 4	US-04
 FE-06 - Add speaker management view	https://github.com/CheckInNow/CheckInNowFront/issues/6			Must	1	Sprint 4	US-05
@@ -44,7 +44,7 @@ BE-49 - Add search to conference and registration lists	https://github.com/Check
 BE-24 - Create the administrator account in production	https://github.com/CheckInNow/CheckInNowAPI/issues/50	https://github.com/CheckInNow/CheckInNowAPI/pull/101		Must	2	Sprint 5	US-14
 BE-26 - Add session ratings	https://github.com/CheckInNow/CheckInNowAPI/issues/51	https://github.com/CheckInNow/CheckInNowAPI/pull/95		Must	2	Sprint 5	US-12
 BE-27 - Add conference statistics	https://github.com/CheckInNow/CheckInNowAPI/issues/52	https://github.com/CheckInNow/CheckInNowAPI/pull/97		Must	4	Sprint 5	US-13
-DOC-06 - Add ADR-007: log storage	https://github.com/CheckInNow/CheckInNowAPI/issues/53			Must	2	Sprint 5	US-15
+DOC-06 - Add ADR-007: log storage	https://github.com/CheckInNow/CheckInNowAPI/issues/53	https://github.com/CheckInNow/CheckInNowAPI/pull/104		Must	2	Sprint 5	US-15
 FE-09 - Add the ticket view with a QR code	https://github.com/CheckInNow/CheckInNowFront/issues/9			Must	2	Sprint 5	US-08
 FE-10 - Add the mobile QR ticket scanner	https://github.com/CheckInNow/CheckInNowFront/issues/10			Must	5	Sprint 5	US-09
 FE-11 - Add the my plan view	https://github.com/CheckInNow/CheckInNowFront/issues/11			Must	3	Sprint 5	US-10
@@ -55,10 +55,10 @@ DOC-08 - Add ADR-008: Data Protection key storage	https://github.com/CheckInNow/
 DOC-09 - Add ADR-009: Domain events with MediatR notifications	https://github.com/CheckInNow/CheckInNowAPI/issues/92	https://github.com/CheckInNow/CheckInNowAPI/pull/94		Must	2	Sprint 5	
 DOC-10 - Sprint 3 and 4 retrospectives	https://github.com/CheckInNow/CheckInNowAPI/issues/93			Must		Sprint 5	
 BE-48 - Registrations can exceed the participant limit under concurrent requests	https://github.com/CheckInNow/CheckInNowAPI/issues/76	https://github.com/CheckInNow/CheckInNowAPI/pull/100		Should	2	Sprint 5	
-BE-44 - Add integration tests project with a real PostgreSQL	https://github.com/CheckInNow/CheckInNowAPI/issues/77			Should	5	Sprint 5	
-BE-50 - Add caching with HybridCache	https://github.com/CheckInNow/CheckInNowAPI/issues/96			Should	6	Sprint 5	
-BE-51 - Require email link to set the first password	https://github.com/CheckInNow/CheckInNowAPI/issues/102			Should	3	Sprint 5	
-BE-52 - Add logging pipeline behavior for failed results	https://github.com/CheckInNow/CheckInNowAPI/issues/103			Could	2	Sprint 5	
+BE-44 - Add integration tests project with a real PostgreSQL	https://github.com/CheckInNow/CheckInNowAPI/issues/77	https://github.com/CheckInNow/CheckInNowAPI/pull/109		Should	5	Sprint 5	
+BE-50 - Add caching with HybridCache	https://github.com/CheckInNow/CheckInNowAPI/issues/96	https://github.com/CheckInNow/CheckInNowAPI/pull/107		Should	6	Sprint 5	
+BE-51 - Require email link to set the first password	https://github.com/CheckInNow/CheckInNowAPI/issues/102	https://github.com/CheckInNow/CheckInNowAPI/pull/105		Should	3	Sprint 5	
+BE-52 - Add logging pipeline behavior for failed results	https://github.com/CheckInNow/CheckInNowAPI/issues/103	https://github.com/CheckInNow/CheckInNowAPI/pull/106		Could	2	Sprint 5	
 BE-47 - Add change email	https://github.com/CheckInNow/CheckInNowAPI/issues/80			Won't	3	Sprint 5	
 BE-31 - Review OpenAPI descriptions and response codes of all endpoints	https://github.com/CheckInNow/CheckInNowAPI/issues/56			Must	2	Sprint 6	
 FE-13 - Add session rating	https://github.com/CheckInNow/CheckInNowFront/issues/13			Must	2	Sprint 6	US-12
