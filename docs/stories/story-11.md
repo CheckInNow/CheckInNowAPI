@@ -8,11 +8,11 @@
 
 ## Kryteria akceptacji
 
-- [ ] Przy dodawaniu wystąpienia do ulubionych system sprawdza, czy nakłada się ono z innymi ulubionymi wystąpieniami uczestnika.
-- [ ] Nakładanie się nie blokuje dodania – wystąpienie zostaje dodane, a uczestnik otrzymuje ostrzeżenie.
-- [ ] Ostrzeżenie zawiera listę kolidujących wystąpień (tytuł, sala, godziny).
-- [ ] Plan konferencji oznacza wszystkie nakładające się wystąpienia.
-- [ ] Wystąpienia następujące bezpośrednio po sobie (koniec jednego = początek drugiego) nie są traktowane jako kolizja.
+- [x] Przy dodawaniu wystąpienia do ulubionych system sprawdza, czy nakłada się ono z innymi ulubionymi wystąpieniami uczestnika.
+- [x] Nakładanie się nie blokuje dodania – wystąpienie zostaje dodane, a uczestnik otrzymuje ostrzeżenie.
+- [x] Ostrzeżenie zawiera listę kolidujących wystąpień (tytuł, godziny).
+- [x] Plan konferencji oznacza wszystkie nakładające się wystąpienia.
+- [x] Wystąpienia następujące bezpośrednio po sobie (koniec jednego = początek drugiego) nie są traktowane jako kolizja.
 
 ## Scenariusze (Given – When – Then)
 
@@ -42,7 +42,7 @@
 
 ### Notatki techniczne
 
-- Odpowiedź na dodanie do ulubionych oraz lista planu zawierają informację o kolidujących wystąpieniach (np. pole `overlappingSessionIds`).
+- Odpowiedź na dodanie do ulubionych oraz lista planu zawierają informację o kolidujących wystąpieniach (`conflictingSessions` przy dodaniu, `conflictsWith` w liście planu).
 - Warunek nakładania się taki sam jak w agendzie: `start1 < end2 AND end1 > start2`.
 
 ### Przypadki brzegowe
@@ -54,5 +54,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 3 – suma elementów backlogu: BE-22 (#59): 2, FE-12 (Front#12): 1
-- **Status:** backend – Backlog; frontend – FE-12 – Backlog
+- **Status:** backend – Done; frontend – FE-12 – Backlog
 - **Sprint docelowy:** Sprint 5

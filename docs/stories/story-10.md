@@ -8,12 +8,12 @@
 
 ## Kryteria akceptacji
 
-- [ ] Do ulubionych może dodawać wystąpienia tylko zalogowany użytkownik zapisany na daną konferencję.
-- [ ] Uczestnik może dodać wystąpienie do ulubionych i je z nich usunąć.
-- [ ] To samo wystąpienie nie może zostać dodane do ulubionych dwukrotnie.
-- [ ] Uczestnik widzi swój plan: listę ulubionych wystąpień posortowaną według godziny rozpoczęcia, z salą i prelegentem.
+- [x] Do ulubionych może dodawać wystąpienia tylko zalogowany użytkownik zapisany na daną konferencję.
+- [x] Uczestnik może dodać wystąpienie do ulubionych i je z nich usunąć.
+- [x] To samo wystąpienie nie może zostać dodane do ulubionych dwukrotnie.
+- [x] Uczestnik widzi swój plan: listę ulubionych wystąpień posortowaną według godziny rozpoczęcia, z salą i prelegentem.
 - [ ] W agendzie wystąpienia z ulubionych są oznaczone.
-- [ ] Plan jest prywatny – nie widzą go inni użytkownicy.
+- [x] Plan jest prywatny – nie widzą go inni użytkownicy.
 
 ## Scenariusze (Given – When – Then)
 
@@ -57,5 +57,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 6 – suma elementów backlogu: BE-21 (#41): 3, FE-11 (Front#11): 3
-- **Status:** backend – Backlog; frontend – FE-11 – Backlog
+- **Status:** backend – Done; frontend – FE-11 – Backlog
 - **Sprint docelowy:** Sprint 5

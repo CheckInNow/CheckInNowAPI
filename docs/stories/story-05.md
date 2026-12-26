@@ -12,7 +12,7 @@
 - [x] Imię i nazwisko są wymagane (maks. 100 znaków), biogram jest opcjonalny (maks. 1000 znaków).
 - [x] Prelegent należy do konkretnej konferencji.
 - [x] Lista prelegentów konferencji jest dostępna publicznie.
-- [ ] Organizator może edytować i usuwać prelegentów (BE-29).
+- [x] Organizator może edytować i usuwać prelegentów (BE-29).
 
 ## Scenariusze (Given – When – Then)
 
@@ -54,5 +54,5 @@
 
 - **Priorytet:** Must Have
 - **Estymacja (Story Points):** 8 (wspólnie z US-04) – suma elementów backlogu: BE-09 (#23): 3, FE-05 (Front#5): 1, FE-06 (Front#6): 1, BE-29 (#55): 3
-- **Status:** backend – częściowo (pozostało: BE-29); frontend – FE-05 – Backlog, FE-06 – Backlog
+- **Status:** backend – Done; frontend – FE-05 – Backlog, FE-06 – Backlog
 - **Sprint docelowy:** Sprint 6
