@@ -48,6 +48,7 @@ export default withMermaid({
   },
   themeConfig: {
     nav: [
+      { text: 'Getting started', link: '/tech/uruchomienie' },
       { text: 'PRD', link: '/prd' },
       { text: 'Dokumentacja techniczna', link: '/tech/' },
       { text: 'Historyjki', link: '/stories/story-01' },
