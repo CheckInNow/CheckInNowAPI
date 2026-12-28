@@ -87,7 +87,7 @@ CheckInNow łączy zapisy, agendę, bilety QR, check-in i statystyki w jednym sy
 | US-14 | [Zarządzanie użytkownikami przez administratora](stories/story-14.md) | M | 14 | Done | Sprint 6 |
 | US-15 | [Przeglądanie logów aplikacji przez administratora](stories/story-15.md) | M | 9 | Done | Sprint 6 |
 
-Story Points historyjki to suma zaplanowanych elementów backlogu (backend i frontend). „Sprint docelowy” to sprint, w którym historyjka ma być ukończona razem z frontendem. Szczegółowy podział na elementy, priorytety (MoSCoW), estymacje i sprinty znajduje się w [backlogu](CheckInNowProject%20-%20Backlog.tsv).
+Story Points historyjki to suma zaplanowanych elementów backlogu (backend i frontend). „Sprint docelowy” to sprint, w którym historyjka ma być ukończona razem z frontendem. Szczegółowy podział na elementy, priorytety (MoSCoW), estymacje i sprinty znajduje się w [backlogu](https://github.com/CheckInNow/CheckInNowAPI/blob/main/docs/CheckInNowProject%20-%20Backlog.tsv).
 
 ### Zakres projektu
 
