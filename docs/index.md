@@ -33,3 +33,12 @@ features:
     details: Ustalenia z warsztatu event stormingu dla poszczególnych obszarów domeny.
     link: /event-storming/event-storming
 ---
+
+## Środowiska
+
+| Środowisko | API (dokumentacja Scalar) |
+|---|---|
+| Testowe (`development`) | [checkinnowapiwebapp…azurewebsites.net](https://checkinnowapiwebapp-ayf7aadjgwfrdcdq.polandcentral-01.azurewebsites.net/scalar/v1) |
+| Produkcyjne (`production`) | [checkinwebappprod…azurewebsites.net](https://checkinwebappprod-dkf5fpcsbgcfgvhp.polandcentral-01.azurewebsites.net/scalar/v1) |
+
+Jak uruchomić system lokalnie, opisuje [Getting started](tech/uruchomienie.md).
