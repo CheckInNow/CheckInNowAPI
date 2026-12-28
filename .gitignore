@@ -84,3 +84,8 @@ coverage/
 
 # Local manual .http scenarios
 /http/
+
+## Docs (VitePress)
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/

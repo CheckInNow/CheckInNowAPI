@@ -20,3 +20,29 @@ To co ustaliliśmy na hotspotach
 
 1. **Ban na konto czy IP?** - Ban na konto.
 2. **Czy administrator może zabrać uprawnienia innemu administratorowi?** - Nie, bo administrator jest jeden.
+
+## Tablice
+
+### Legenda
+
+![Legenda](<./Legenda.png>)
+
+### Konto
+
+![Konto](<./Konto.png>)
+
+### Konferencja
+
+![Konferencja](<./Konferencja.png>)
+
+### Zapisy i check-in
+
+![Zapisy i check-in](<./Zapisy i check-in.png>)
+
+### Oceny i statystyki
+
+![Oceny i statystyki](<./Oceny i statystyki.png>)
+
+### Administracja
+
+![Administracja](<./Administracja.png>)
