@@ -48,7 +48,8 @@ try
         options.AddDocumentTransformer((document, _, _) =>
         {
             var info = document.Info ?? new Microsoft.OpenApi.OpenApiInfo();
-            info.Title = "CheckInNow API v0.1.0";
+            info.Title = "CheckInNow API";
+            info.Version = typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
             document.Info = info;
 
             var components = document.Components ?? new Microsoft.OpenApi.OpenApiComponents();
