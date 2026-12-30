@@ -12,10 +12,14 @@ public static class OutboxRetryPolicy
         TimeSpan.FromHours(2)
     ];
 
-    public static TimeSpan GetDelay(int attempts, double random)
+    public static TimeSpan GetDelay(int attempts)
     {
-        var baseDelay = Delays[Math.Clamp(attempts, 1, Delays.Length) - 1];
-        var jitterFactor = 1 - JitterRange + random * 2 * JitterRange;
+        var step = Math.Min(attempts, Delays.Length);
+        var baseDelay = Delays[step - 1];
+
+        var minFactor = 1 - JitterRange;
+        var jitter = Random.Shared.NextDouble() * 2 * JitterRange;
+        var jitterFactor = minFactor + jitter;
 
         return baseDelay * jitterFactor;
     }
