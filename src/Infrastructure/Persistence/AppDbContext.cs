@@ -23,6 +23,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<SessionRating> SessionRatings => Set<SessionRating>();
     public DbSet<FavouriteSession> FavouriteSessions => Set<FavouriteSession>();
     public DbSet<ConferenceDoorStaff> ConferenceDoorStaff => Set<ConferenceDoorStaff>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
