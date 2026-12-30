@@ -8,7 +8,7 @@ namespace Infrastructure.Outbox;
 
 public sealed class DatabaseDomainEventQueue(AppDbContext context) : IDomainEventQueue
 {
-    public void Enqueue(INotification domainEvent)
+    public void Add(INotification domainEvent)
     {
         var eventType = domainEvent.GetType();
         var now = DateTimeOffset.UtcNow;

@@ -53,7 +53,7 @@ public sealed class BanUserCommandHandler(
             return Result.Failure(Error.Failure("User.UpdateFailed", string.Join(" ", result.Errors.Select(e => e.Description))));
         }
 
-        domainEventQueue.Enqueue(new UserBannedEvent(user.Id));
+        domainEventQueue.Add(new UserBannedEvent(user.Id));
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();

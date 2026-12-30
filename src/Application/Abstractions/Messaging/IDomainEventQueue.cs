@@ -4,5 +4,5 @@ namespace Application.Abstractions.Messaging;
 
 public interface IDomainEventQueue
 {
-    void Enqueue(INotification domainEvent);
+    void Add(INotification domainEvent);
 }

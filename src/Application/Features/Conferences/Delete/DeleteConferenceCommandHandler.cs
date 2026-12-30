@@ -29,7 +29,7 @@ public sealed class DeleteConferenceCommandHandler(IAppDbContext dbContext, ICur
 
         if (conference.EndDate > now)
         {
-            domainEventQueue.Enqueue(new ConferenceCancelledEvent(conference.Id));
+            domainEventQueue.Add(new ConferenceCancelledEvent(conference.Id));
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);

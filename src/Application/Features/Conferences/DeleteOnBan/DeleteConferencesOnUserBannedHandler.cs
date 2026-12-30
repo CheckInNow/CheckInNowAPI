@@ -33,13 +33,13 @@ public sealed class DeleteConferencesOnUserBannedHandler(
         foreach (var conference in conferences)
         {
             conference.DeletedAt = now;
-            domainEventQueue.Enqueue(new ConferenceCancelledEvent(conference.Id));
+            domainEventQueue.Add(new ConferenceCancelledEvent(conference.Id));
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
-        var tags = new List<string> { CacheTags.Conferences };
-        tags.AddRange(conferences.Select(c => CacheTags.Conference(c.Id)));
-        await cache.RemoveByTagAsync(tags, cancellationToken);
+        var tagsToRemove = new List<string> { CacheTags.Conferences };
+        tagsToRemove.AddRange(conferences.Select(c => CacheTags.Conference(c.Id)));
+        await cache.RemoveByTagAsync(tagsToRemove, cancellationToken);
 
         logger.LogInformation(
             "Deleted {Count} active conferences of banned organizer {UserId}", conferences.Count, notification.UserId);

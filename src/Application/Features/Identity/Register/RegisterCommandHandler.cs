@@ -50,7 +50,7 @@ public sealed class RegisterCommandHandler(
             return Result.Failure(Error.Failure("Auth.RoleAssignmentFailed", "Failed to assign role."));
         }
 
-        domainEventQueue.Enqueue(new UserRegisteredEvent(user.Id));
+        domainEventQueue.Add(new UserRegisteredEvent(user.Id));
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
