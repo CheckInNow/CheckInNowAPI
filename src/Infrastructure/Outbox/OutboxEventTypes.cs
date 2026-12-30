@@ -1,5 +1,8 @@
 using System.Text.Json;
+using Application.Features.Conferences.Delete;
+using Application.Features.Conferences.SendCancellationEmails;
 using Application.Features.Identity.Register;
+using Application.Features.Users.Ban;
 using MediatR;
 
 namespace Infrastructure.Outbox;
@@ -8,7 +11,10 @@ public static class OutboxEventTypes
 {
     private static readonly Dictionary<string, Type> TypesByName = new()
     {
-        ["UserRegistered"] = typeof(UserRegisteredEvent)
+        ["UserRegistered"] = typeof(UserRegisteredEvent),
+        ["UserBanned"] = typeof(UserBannedEvent),
+        ["ConferenceCancelled"] = typeof(ConferenceCancelledEvent),
+        ["CancellationEmailRequested"] = typeof(CancellationEmailRequestedEvent)
     };
 
     private static readonly Dictionary<Type, string> NamesByType =
