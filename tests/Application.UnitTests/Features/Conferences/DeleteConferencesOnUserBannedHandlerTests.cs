@@ -1,10 +1,10 @@
+using Application.Abstractions.Messaging;
 using Application.Features.Conferences.Delete;
 using Application.Features.Conferences.DeleteOnBan;
 using Application.Features.Users.Ban;
 using Domain.Entities;
 using FluentAssertions;
 using Infrastructure.Persistence;
-using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 
@@ -14,7 +14,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
 {
     private static readonly Guid OrganizerId = Guid.NewGuid();
 
-    private readonly IPublisher _publisher = Substitute.For<IPublisher>();
+    private readonly IDomainEventQueue _domainEventQueue = Substitute.For<IDomainEventQueue>();
 
     [Fact]
     public async Task Handle_Should_Soft_Delete_Active_Conferences_Of_The_Organizer()
@@ -36,7 +36,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
     }
 
     [Fact]
-    public async Task Handle_Should_Publish_ConferenceCancelledEvent_For_Each_Deleted_Conference()
+    public async Task Handle_Should_Add_ConferenceCancelledEvent_For_Each_Deleted_Conference()
     {
         // Arrange
         await using var dbContext = TestDbContextFactory.Create();
@@ -48,11 +48,9 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
         await handler.Handle(new UserBannedEvent(OrganizerId), TestContext.Current.CancellationToken);
 
         // Assert
-        await _publisher.Received(2).Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
-        await _publisher.Received(1).Publish(
-            Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == first.Id), Arg.Any<CancellationToken>());
-        await _publisher.Received(1).Publish(
-            Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == second.Id), Arg.Any<CancellationToken>());
+        _domainEventQueue.Received(2).Add(Arg.Any<ConferenceCancelledEvent>());
+        _domainEventQueue.Received(1).Add(Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == first.Id));
+        _domainEventQueue.Received(1).Add(Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == second.Id));
     }
 
     [Fact]
@@ -68,8 +66,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
 
         // Assert
         ongoing.DeletedAt.Should().NotBeNull();
-        await _publisher.Received(1).Publish(
-            Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == ongoing.Id), Arg.Any<CancellationToken>());
+        _domainEventQueue.Received(1).Add(Arg.Is<ConferenceCancelledEvent>(e => e.ConferenceId == ongoing.Id));
     }
 
     [Fact]
@@ -85,7 +82,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
 
         // Assert
         past.DeletedAt.Should().BeNull();
-        await _publisher.DidNotReceive().Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<ConferenceCancelledEvent>());
     }
 
     [Fact]
@@ -104,7 +101,7 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
 
         // Assert
         conference.DeletedAt.Should().Be(deletedAt);
-        await _publisher.DidNotReceive().Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<ConferenceCancelledEvent>());
     }
 
     [Fact]
@@ -120,11 +117,11 @@ public sealed class DeleteConferencesOnUserBannedHandlerTests
 
         // Assert
         foreign.DeletedAt.Should().BeNull();
-        await _publisher.DidNotReceive().Publish(Arg.Any<ConferenceCancelledEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<ConferenceCancelledEvent>());
     }
 
     private DeleteConferencesOnUserBannedHandler CreateHandler(AppDbContext dbContext) =>
-        new(dbContext, _publisher, NullLogger<DeleteConferencesOnUserBannedHandler>.Instance, new TestCacheService());
+        new(dbContext, _domainEventQueue, NullLogger<DeleteConferencesOnUserBannedHandler>.Instance, new TestCacheService());
 
     private static async Task<Conference> SeedConferenceAsync(
         AppDbContext dbContext,

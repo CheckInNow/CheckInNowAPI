@@ -1,11 +1,12 @@
+using Application.Abstractions.Data;
 using Application.Abstractions.Identity;
+using Application.Abstractions.Messaging;
 using Application.Features.Users.Ban;
 using Application.Features.Users.Unban;
 using Application.UnitTests.Features.Identity;
 using Domain.Common;
 using Domain.Entities;
 using FluentAssertions;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using NSubstitute;
 using NSubstitute.ReturnsExtensions;
@@ -18,7 +19,8 @@ public sealed class BanUserCommandHandlerTests
 
     private readonly UserManager<ApplicationUser> _userManager = IdentityTestHelpers.CreateUserManager();
     private readonly ICurrentUser _currentUser = Substitute.For<ICurrentUser>();
-    private readonly IPublisher _publisher = Substitute.For<IPublisher>();
+    private readonly IAppDbContext _context = Substitute.For<IAppDbContext>();
+    private readonly IDomainEventQueue _domainEventQueue = Substitute.For<IDomainEventQueue>();
     private readonly ApplicationUser _user = new()
     {
         Id = Guid.NewGuid(),
@@ -35,7 +37,7 @@ public sealed class BanUserCommandHandlerTests
         _userManager.FindByIdAsync(_user.Id.ToString()).Returns(_user);
         _userManager.UpdateAsync(Arg.Any<ApplicationUser>()).Returns(IdentityResult.Success);
 
-        _banHandler = new BanUserCommandHandler(_userManager, _currentUser, _publisher);
+        _banHandler = new BanUserCommandHandler(_userManager, _currentUser, _context, _domainEventQueue, new InlineUnitOfWork());
         _unbanHandler = new UnbanUserCommandHandler(_userManager, _currentUser);
     }
 
@@ -55,19 +57,19 @@ public sealed class BanUserCommandHandlerTests
     }
 
     [Fact]
-    public async Task Ban_Should_Publish_UserBannedEvent()
+    public async Task Ban_Should_Add_UserBannedEvent()
     {
         // Act
         var result = await _banHandler.Handle(new BanUserCommand(_user.Id), TestContext.Current.CancellationToken);
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        await _publisher.Received(1).Publish(
-            Arg.Is<UserBannedEvent>(n => n.UserId == _user.Id), Arg.Any<CancellationToken>());
+        _domainEventQueue.Received(1).Add(Arg.Is<UserBannedEvent>(n => n.UserId == _user.Id));
+        await _context.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Ban_Should_Not_Publish_UserBannedEvent_When_Update_Fails()
+    public async Task Ban_Should_Not_Add_UserBannedEvent_When_Update_Fails()
     {
         // Arrange
         _userManager.UpdateAsync(Arg.Any<ApplicationUser>())
@@ -78,7 +80,7 @@ public sealed class BanUserCommandHandlerTests
 
         // Assert
         result.IsFailure.Should().BeTrue();
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserBannedEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<UserBannedEvent>());
     }
 
     [Fact]
@@ -95,7 +97,7 @@ public sealed class BanUserCommandHandlerTests
         result.IsFailure.Should().BeTrue();
         result.Error!.Type.Should().Be(ErrorType.Conflict);
         await _userManager.DidNotReceive().UpdateAsync(Arg.Any<ApplicationUser>());
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserBannedEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<UserBannedEvent>());
     }
 
     [Fact]
@@ -148,7 +150,7 @@ public sealed class BanUserCommandHandlerTests
         result.Error!.Type.Should().Be(ErrorType.Forbidden);
         _user.LockoutEnd.Should().BeNull();
         await _userManager.DidNotReceive().UpdateAsync(Arg.Any<ApplicationUser>());
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserBannedEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<UserBannedEvent>());
     }
 
     [Fact]
