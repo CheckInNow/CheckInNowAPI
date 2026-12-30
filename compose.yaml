@@ -40,6 +40,8 @@ services:
       - LOKI_USER=${LOKI_USER}
       - LOKI_TOKEN=${LOKI_TOKEN}
       - LOKI_SERVICE_NAME=${LOKI_SERVICE_NAME}
+      - Outbox__PollingInterval=${Outbox__PollingInterval:-00:00:05}
+      - Outbox__MaxAttempts=${Outbox__MaxAttempts:-5}
     depends_on:
       postgres:
         condition: service_healthy

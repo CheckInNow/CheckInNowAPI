@@ -61,6 +61,15 @@ W `Development` konto `admin@example.dev` tworzy seeder, więc te klucze są opc
 |---|---|
 | `ConnectionStrings__cache` | Adres Redisa (`host:port`). Opcjonalny: bez niego HybridCache działa tylko w pamięci procesu. |
 
+### Outbox
+
+Wartości domyślne są zdefiniowane w klasie `OutboxOptions`. Ustawienie klucza w konfiguracji je nadpisuje.
+
+| Klucz | Opis |
+|---|---|
+| `Outbox__PollingInterval` | Jak długo procesor outboxu czeka, gdy nie ma wiadomości do przetworzenia. Domyślnie `00:00:05`. |
+| `Outbox__MaxAttempts` | Po ilu nieudanych próbach wiadomość nie jest już ponawiana. Domyślnie `5`. |
+
 ### Logi, ślady i metryki
 
 | Klucz | Opis |

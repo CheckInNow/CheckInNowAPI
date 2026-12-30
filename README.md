@@ -17,7 +17,7 @@ Backend for a conference platform. Organizers create conferences, set up rooms a
 
 ## Tech stack
 
-.NET 10 with Minimal APIs, Clean Architecture (Domain, Application, Infrastructure, Api), CQRS with MediatR, FluentValidation and a `Result` type for errors, EF Core with PostgreSQL, HybridCache with Redis, ASP.NET Identity with JWT, Data Protection keys stored in the database (encrypted with Azure Key Vault when configured), Scalar for API docs, Serilog, .NET Aspire with OpenTelemetry, xUnit v3 with FluentAssertions, NSubstitute and NetArchTest. Package versions are managed centrally in `Directory.Packages.props`.
+.NET 10 with Minimal APIs, Clean Architecture (Domain, Application, Infrastructure, Api), CQRS with MediatR, domain events processed through a transactional outbox, FluentValidation and a `Result` type for errors, EF Core with PostgreSQL, HybridCache with Redis, ASP.NET Identity with JWT, Data Protection keys stored in the database (encrypted with Azure Key Vault when configured), Scalar for API docs, Serilog, .NET Aspire with OpenTelemetry, xUnit v3 with FluentAssertions, NSubstitute and NetArchTest. Package versions are managed centrally in `Directory.Packages.props`.
 
 Architecture decisions are described in [docs/adr](docs/adr), the domain model in [docs/event-storming](docs/event-storming).
 

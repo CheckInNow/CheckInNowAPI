@@ -69,21 +69,23 @@ sequenceDiagram
     participant F as Frontend
     participant A as API
     participant DB as PostgreSQL
+    participant O as Procesor outboxu
     participant M as E-mail
 
     U->>F: formularz rejestracji
     F->>A: POST /api/identity/register
-    A->>DB: utworzenie konta (niepotwierdzone)
-    A-->>A: UserRegisteredEvent
-    A->>M: e-mail z linkiem (ważny 24 h)
+    A->>DB: konto (niepotwierdzone) i UserRegisteredEvent w outboxie, jedna transakcja
     A-->>F: 200 OK
+    O->>DB: pobranie wiadomości z outboxu
+    O->>M: e-mail z linkiem (ważny 24 h)
+    O->>DB: oznaczenie wiadomości jako przetworzonej
     U->>F: kliknięcie w link
     F->>A: POST /api/identity/confirm-email
     A->>DB: oznaczenie e-maila jako potwierdzonego
     A-->>F: 204 No Content
 ```
 
-Konta, które nie zostały potwierdzone w ciągu 7 dni, są usuwane przez usługę działającą w tle (`UnconfirmedUserCleanupService`, uruchamiana co godzinę).
+E-mail wysyła w tle procesor outboxu, więc odpowiedź nie czeka na wysyłkę, a nieudana wysyłka jest ponawiana ([ADR-011](../adr/ADR-011-outbox.md)). Konta, które nie zostały potwierdzone w ciągu 7 dni, są usuwane przez usługę działającą w tle (`UnconfirmedUserCleanupService`, uruchamiana co godzinę).
 
 ### Zapis na konferencję i check-in
 

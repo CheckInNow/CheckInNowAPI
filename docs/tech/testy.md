@@ -43,7 +43,7 @@ Testy w `Architecture.Tests` (NetArchTest) pilnują, żeby:
 
 ## Testy integracyjne
 
-`Api.IntegrationTests` uruchamia całe API przez `WebApplicationFactory` na PostgreSQL w kontenerze (Testcontainers), z zastosowanymi migracjami. E-mail, weryfikacja Google i odczyt logów są podmienione na atrapy. Testy wysyłają prawdziwe żądania HTTP z tokenem JWT.
+`Api.IntegrationTests` uruchamia całe API przez `WebApplicationFactory` na PostgreSQL w kontenerze (Testcontainers), z zastosowanymi migracjami. E-mail, weryfikacja Google i odczyt logów są podmienione na atrapy, a atrapa e-maila zapamiętuje odbiorców i może symulować błąd wysyłki. Procesor outboxu odpytuje tabelę co 100 ms. Testy wysyłają prawdziwe żądania HTTP z tokenem JWT.
 
 Sprawdzają przede wszystkim to, czego nie widać w testach jednostkowych:
 
@@ -55,6 +55,10 @@ Sprawdzają przede wszystkim to, czego nie widać w testach jednostkowych:
 | sale | unikalna nazwa sali w konferencji, nazwa usuniętej sali może zostać użyta ponownie |
 | oceny | baza odrzuca ocenę spoza zakresu 1–5 |
 | konferencje | wyszukiwanie bez rozróżniania wielkości liter, statystyki dla wystąpienia bez ocen |
+| outbox | rejestracja, odwołanie konferencji i blokada organizatora wysyłają e-maile przez outbox, każdy uczestnik dostaje dokładnie jeden |
+| outbox | nieudana wiadomość dostaje błąd i termin kolejnej próby, nie jest ponawiana przed nim ani po wyczerpaniu prób |
+| outbox | błąd wysyłki jednego e-maila ponawia tylko ten e-mail |
+| outbox | kilka równoległych procesorów przetwarza każdą wiadomość dokładnie raz (`FOR UPDATE SKIP LOCKED`) |
 
 Wymagają uruchomionego Dockera. Pierwsze uruchomienie pobiera obraz PostgreSQL, więc trwa dłużej.
 
