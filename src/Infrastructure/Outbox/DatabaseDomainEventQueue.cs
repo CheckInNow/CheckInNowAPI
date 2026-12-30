@@ -6,12 +6,12 @@ using MediatR;
 
 namespace Infrastructure.Outbox;
 
-public sealed class DatabaseDomainEventQueue(AppDbContext context, TimeProvider timeProvider) : IDomainEventQueue
+public sealed class DatabaseDomainEventQueue(AppDbContext context) : IDomainEventQueue
 {
     public void Enqueue(INotification domainEvent)
     {
         var eventType = domainEvent.GetType();
-        var now = timeProvider.GetUtcNow();
+        var now = DateTimeOffset.UtcNow;
 
         context.OutboxMessages.Add(new OutboxMessage
         {
