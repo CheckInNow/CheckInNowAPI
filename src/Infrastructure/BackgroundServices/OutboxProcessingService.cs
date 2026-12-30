@@ -22,11 +22,9 @@ public sealed class OutboxProcessingService(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var processed = false;
-
             try
             {
-                processed = await ProcessNextMessageAsync(stoppingToken);
+                await ProcessAvailableMessagesAsync(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -37,10 +35,17 @@ public sealed class OutboxProcessingService(
                 logger.LogError(ex, "Error during outbox processing");
             }
 
-            if (!processed)
-            {
-                await Task.Delay(options.Value.PollingInterval, timeProvider, stoppingToken);
-            }
+            await Task.Delay(options.Value.PollingInterval, timeProvider, stoppingToken);
+        }
+    }
+
+    private async Task ProcessAvailableMessagesAsync(CancellationToken cancellationToken)
+    {
+        var hasMoreMessages = true;
+
+        while (hasMoreMessages)
+        {
+            hasMoreMessages = await ProcessNextMessageAsync(cancellationToken);
         }
     }
 
@@ -66,6 +71,7 @@ public sealed class OutboxProcessingService(
 
         if (message is null)
         {
+            //no messages found
             return false;
         }
 
@@ -121,7 +127,7 @@ public sealed class OutboxProcessingService(
 
         if (error.Length > OutboxOptions.ErrorMaxLength)
         {
-            error = error[..OutboxOptions.ErrorMaxLength];
+            error = error.Substring(0, OutboxOptions.ErrorMaxLength);
         }
 
         await context.OutboxMessages
