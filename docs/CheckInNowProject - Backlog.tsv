@@ -50,10 +50,10 @@ FE-10 - Add the mobile QR ticket scanner	https://github.com/CheckInNow/CheckInNo
 FE-11 - Add the my plan view	https://github.com/CheckInNow/CheckInNowFront/issues/11			Must	3	Sprint 5	US-10
 FE-12 - Mark overlapping sessions in the plan	https://github.com/CheckInNow/CheckInNowFront/issues/12			Must	1	Sprint 5	US-11
 BE-46 - Add change password	https://github.com/CheckInNow/CheckInNowAPI/issues/78	https://github.com/CheckInNow/CheckInNowAPI/pull/99		Must	2	Sprint 5	
-BE-45 - Add current user endpoint	https://github.com/CheckInNow/CheckInNowAPI/issues/79			Must	2	Sprint 5	
+BE-45 - Add current user endpoint	https://github.com/CheckInNow/CheckInNowAPI/issues/79	https://github.com/CheckInNow/CheckInNowAPI/pull/113		Must	2	Sprint 5	
 DOC-08 - Add ADR-008: Data Protection key storage	https://github.com/CheckInNow/CheckInNowAPI/issues/91	https://github.com/CheckInNow/CheckInNowAPI/pull/94		Must	2	Sprint 5	
 DOC-09 - Add ADR-009: Domain events with MediatR notifications	https://github.com/CheckInNow/CheckInNowAPI/issues/92	https://github.com/CheckInNow/CheckInNowAPI/pull/94		Must	2	Sprint 5	
-DOC-10 - Sprint 3 and 4 retrospectives	https://github.com/CheckInNow/CheckInNowAPI/issues/93			Must		Sprint 5	
+DOC-10 - Sprint 3 and 4 retrospectives	https://github.com/CheckInNow/CheckInNowAPI/issues/93	https://github.com/CheckInNow/CheckInNowAPI/pull/111		Must		Sprint 5	
 BE-48 - Registrations can exceed the participant limit under concurrent requests	https://github.com/CheckInNow/CheckInNowAPI/issues/76	https://github.com/CheckInNow/CheckInNowAPI/pull/100		Should	2	Sprint 5	
 BE-44 - Add integration tests project with a real PostgreSQL	https://github.com/CheckInNow/CheckInNowAPI/issues/77	https://github.com/CheckInNow/CheckInNowAPI/pull/109		Should	5	Sprint 5	
 BE-50 - Add caching with HybridCache	https://github.com/CheckInNow/CheckInNowAPI/issues/96	https://github.com/CheckInNow/CheckInNowAPI/pull/107		Should	6	Sprint 5	
@@ -65,6 +65,7 @@ FE-13 - Add session rating	https://github.com/CheckInNow/CheckInNowFront/issues/
 FE-14 - Add the conference statistics view	https://github.com/CheckInNow/CheckInNowFront/issues/14			Must	3	Sprint 6	US-13
 FE-15 - Add the admin user management view	https://github.com/CheckInNow/CheckInNowFront/issues/15			Must	3	Sprint 6	US-14
 FE-16 - Add the admin logs view	https://github.com/CheckInNow/CheckInNowFront/issues/16			Must	2	Sprint 6	US-15
-DOC-07 - Add technical documentation and a getting started guide	https://github.com/CheckInNow/CheckInNowAPI/issues/57			Should	3	Sprint 6	
-BE-30 - Centralize soft delete	https://github.com/CheckInNow/CheckInNowAPI/issues/24			Could	3	Sprint 6	
+DOC-07 - Add technical documentation and a getting started guide	https://github.com/CheckInNow/CheckInNowAPI/issues/57	https://github.com/CheckInNow/CheckInNowAPI/pull/112		Should	3	Sprint 6	
 BE-32 - Move email templates to localized HTML files	https://github.com/CheckInNow/CheckInNowAPI/issues/58			Could	3	Sprint 6	
+BE-53 - Add transactional outbox for domain events	https://github.com/CheckInNow/CheckInNowAPI/issues/114	https://github.com/CheckInNow/CheckInNowAPI/pull/115		Could	8	Sprint 6	
+BE-30 - Centralize soft delete	https://github.com/CheckInNow/CheckInNowAPI/issues/24			Won't	3	Sprint 6	
