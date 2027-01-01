@@ -3,6 +3,7 @@ using Application.Abstractions.Identity;
 using Application.Features.Identity.ChangePassword;
 using Application.Features.Identity.ConfirmEmail;
 using Application.Features.Identity.ForgotPassword;
+using Application.Features.Identity.GetCurrentUser;
 using Application.Features.Identity.Login;
 using Application.Features.Identity.Login.GoogleLogin;
 using Application.Features.Identity.Logout;
@@ -52,6 +53,14 @@ public static class IdentityEndpoints
             .WithSummary("Log out: revoke the current user's refresh token")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireAuthorization();
+
+        group.MapGet("/me", GetCurrentUser)
+            .WithName("GetCurrentUser")
+            .WithSummary("Get the profile of the current user. hasPassword is false for accounts created with Google that have not set a password.")
+            .Produces<CurrentUserResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .RequireAuthorization();
 
         group.MapPost("/confirm-email", ConfirmEmail)
@@ -167,6 +176,14 @@ public static class IdentityEndpoints
     {
         var result = await sender.Send(new LogoutCommand(), cancellationToken);
         return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemDetails();
+    }
+
+    private static async Task<IResult> GetCurrentUser(
+        [FromServices] ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new GetCurrentUserQuery(), cancellationToken);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemDetails();
     }
 
     private static async Task<IResult> Refresh(

@@ -41,6 +41,7 @@ Kolumna „Dostęp”: **publiczny** – bez logowania, **zalogowany** – dowol
 | `POST /google` | logowanie przez Google | publiczny |
 | `POST /refresh` | nowy access token na podstawie refresh tokena | publiczny |
 | `POST /logout` | unieważnienie refresh tokena | zalogowany |
+| `GET /me` | profil zalogowanego użytkownika: role, potwierdzenie e-maila, czy konto ma hasło | zalogowany |
 | `POST /forgot-password` | link do resetu hasła (zawsze `204`) | publiczny, limit |
 | `POST /reset-password` | nowe hasło tokenem z linku | publiczny, limit |
 | `POST /change-password` | zmiana hasła | zalogowany, limit |
