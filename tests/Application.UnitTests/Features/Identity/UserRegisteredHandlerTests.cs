@@ -84,7 +84,7 @@ public sealed class UserRegisteredHandlerTests
     }
 
     [Fact]
-    public async Task Handle_Should_Not_Throw_When_Email_Sending_Fails()
+    public async Task Handle_Should_Throw_When_Email_Sending_Fails()
     {
         // Arrange
         _emailSender.SendEmailAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
@@ -94,6 +94,6 @@ public sealed class UserRegisteredHandlerTests
         var act = () => _handler.Handle(new UserRegisteredEvent(_user.Id), TestContext.Current.CancellationToken);
 
         // Assert
-        await act.Should().NotThrowAsync();
+        await act.Should().ThrowAsync<InvalidOperationException>();
     }
 }

@@ -104,7 +104,7 @@ erDiagram
     }
 ```
 
-Poza tabelami z diagramu w bazie są standardowe tabele ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserLogins` dla logowania przez Google itd.) oraz tabela kluczy Data Protection.
+Poza tabelami z diagramu w bazie są standardowe tabele ASP.NET Core Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserLogins` dla logowania przez Google itd.) tabela kluczy Data Protection oraz tabela outbox opisana niżej.
 
 ## Encje
 
@@ -146,6 +146,22 @@ Pozostałe reguły (np. termin wystąpienia w ramach terminu konferencji, brak n
 ## Miękkie usuwanie(Soft Delete)
 
 `Conference`, `Room`, `Speaker` i `Session` nie są fizycznie usuwane: usunięcie ustawia `DeletedAt`, a zapytania pomijają takie rekordy. Dzięki temu zapisy, check-iny i oceny powiązane z usuniętymi danymi zostają w bazie. Salę i prelegenta można usunąć dopiero wtedy, gdy nie mają aktywnych wystąpień.
+
+## Outbox
+
+Tabela `OutboxMessages` przechowuje zdarzenia domenowe do przetworzenia w tle ([ADR-011](../adr/ADR-011-outbox.md)). Nie ma relacji z innymi tabelami.
+
+| Kolumna | Opis |
+|---|---|
+| `Type` | nazwa zdarzenia ze słownika `OutboxEventTypes`, np. `UserRegistered` |
+| `Payload` | treść zdarzenia w `jsonb` |
+| `OccurredAt` | czas zapisania zdarzenia |
+| `NextAttemptAt` | najwcześniejszy czas następnej próby |
+| `ProcessedAt` | czas przetworzenia, `NULL` dla nieprzetworzonych |
+| `Attempts` | liczba nieudanych prób |
+| `Error` | ostatni błąd (do 2000 znaków) |
+
+Indeks częściowy na `NextAttemptAt` z warunkiem `WHERE "ProcessedAt" IS NULL` obejmuje tylko nieprzetworzone wiadomości, więc odpytywanie tabeli pozostaje szybkie mimo rosnącej liczby przetworzonych wpisów.
 
 ## Migracje
 

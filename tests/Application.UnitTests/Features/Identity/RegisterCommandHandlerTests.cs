@@ -1,8 +1,9 @@
+using Application.Abstractions.Data;
+using Application.Abstractions.Messaging;
 using Application.Features.Identity.Register;
 using Domain.Constants;
 using Domain.Entities;
 using FluentAssertions;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using NSubstitute;
 using NSubstitute.ReturnsExtensions;
@@ -15,12 +16,13 @@ public sealed class RegisterCommandHandlerTests
         new("Jan", "Kowalski", "jan@example.com", "Password1!", "Password1!");
 
     private readonly UserManager<ApplicationUser> _userManager = CreateUserManager();
-    private readonly IPublisher _publisher = Substitute.For<IPublisher>();
+    private readonly IAppDbContext _context = Substitute.For<IAppDbContext>();
+    private readonly IDomainEventQueue _domainEventQueue = Substitute.For<IDomainEventQueue>();
     private readonly RegisterCommandHandler _handler;
 
     public RegisterCommandHandlerTests()
     {
-        _handler = new RegisterCommandHandler(_userManager, _publisher);
+        _handler = new RegisterCommandHandler(_userManager, _context, _domainEventQueue, new InlineUnitOfWork());
 
         _userManager.FindByEmailAsync(Arg.Any<string>()).ReturnsNull();
         _userManager.CreateAsync(Arg.Any<ApplicationUser>(), Arg.Any<string>()).Returns(IdentityResult.Success);
@@ -90,7 +92,7 @@ public sealed class RegisterCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_Should_Publish_UserRegistered_When_Registration_Succeeds()
+    public async Task Handle_Should_Save_UserRegistered_To_Outbox_When_Registration_Succeeds()
     {
         // Arrange
         var userId = Guid.Empty;
@@ -101,13 +103,12 @@ public sealed class RegisterCommandHandlerTests
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        await _publisher.Received(1).Publish(
-            Arg.Is<UserRegisteredEvent>(e => e.UserId == userId),
-            Arg.Any<CancellationToken>());
+        _domainEventQueue.Received(1).Add(Arg.Is<UserRegisteredEvent>(e => e.UserId == userId));
+        await _context.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Handle_Should_Not_Publish_UserRegistered_When_Email_Is_Taken()
+    public async Task Handle_Should_Not_Save_UserRegistered_When_Email_Is_Taken()
     {
         // Arrange
         _userManager.FindByEmailAsync(Command.Email).Returns(new ApplicationUser { Email = Command.Email });
@@ -116,11 +117,11 @@ public sealed class RegisterCommandHandlerTests
         await _handler.Handle(Command, TestContext.Current.CancellationToken);
 
         // Assert
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegisteredEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<UserRegisteredEvent>());
     }
 
     [Fact]
-    public async Task Handle_Should_Not_Publish_UserRegistered_When_Role_Assignment_Fails()
+    public async Task Handle_Should_Not_Save_UserRegistered_When_Role_Assignment_Fails()
     {
         // Arrange
         _userManager.AddToRoleAsync(Arg.Any<ApplicationUser>(), Roles.User)
@@ -130,7 +131,7 @@ public sealed class RegisterCommandHandlerTests
         await _handler.Handle(Command, TestContext.Current.CancellationToken);
 
         // Assert
-        await _publisher.DidNotReceive().Publish(Arg.Any<UserRegisteredEvent>(), Arg.Any<CancellationToken>());
+        _domainEventQueue.DidNotReceive().Add(Arg.Any<UserRegisteredEvent>());
     }
 
     private static UserManager<ApplicationUser> CreateUserManager()

@@ -1,6 +1,6 @@
 # ADR-009: Zdarzenia domenowe między slice'ami
 
-- **Status:** Zaakceptowana
+- **Status:** Zastąpiona przez [ADR-011](ADR-011-outbox.md) w zakresie publikowania zdarzeń
 - **Data:** 15.12.2026
 - **Autorzy:** Stanislav Zhuk
 

@@ -1,16 +1,17 @@
-
+using Application.Abstractions.Data;
 using Application.Abstractions.Messaging;
 using Domain.Common;
 using Domain.Constants;
 using Domain.Entities;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 
 namespace Application.Features.Identity.Register;
 
 public sealed class RegisterCommandHandler(
     UserManager<ApplicationUser> userManager,
-    IPublisher publisher) : ICommandHandler<RegisterCommand>
+    IAppDbContext context,
+    IDomainEventQueue domainEventQueue,
+    IUnitOfWork unitOfWork) : ICommandHandler<RegisterCommand>
 {
     public async Task<Result> Handle(RegisterCommand command, CancellationToken cancellationToken = default)
     {
@@ -20,6 +21,13 @@ public sealed class RegisterCommandHandler(
             return Result.Failure(Error.Conflict("Auth.EmailTaken", "A user with this email already exists."));
         }
 
+        return await unitOfWork.ExecuteInTransactionAsync(
+            () => CreateUserAsync(command, cancellationToken),
+            cancellationToken);
+    }
+
+    private async Task<Result> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken)
+    {
         var user = new ApplicationUser
         {
             FirstName = command.FirstName,
@@ -42,7 +50,8 @@ public sealed class RegisterCommandHandler(
             return Result.Failure(Error.Failure("Auth.RoleAssignmentFailed", "Failed to assign role."));
         }
 
-        await publisher.Publish(new UserRegisteredEvent(user.Id), cancellationToken);
+        domainEventQueue.Add(new UserRegisteredEvent(user.Id));
+        await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success();
     }

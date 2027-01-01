@@ -48,6 +48,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:db", _postgres.GetConnectionString());
         builder.UseSetting("Jwt:Secret", "integration-tests-secret-that-is-long-enough-123");
+        builder.UseSetting("Cors:Origin", "http://localhost:5173");
+        builder.UseSetting("Outbox:PollingInterval", "00:00:00.100");
 
         builder.ConfigureTestServices(services =>
         {
@@ -95,6 +97,23 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         var client = CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         return client;
+    }
+
+    internal FakeEmailSender EmailSender => (FakeEmailSender)Services.GetRequiredService<IEmailSender>();
+
+    public static async Task WaitUntilAsync(Func<Task<bool>> condition)
+    {
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(15);
+
+        while (!await condition())
+        {
+            if (DateTimeOffset.UtcNow > deadline)
+            {
+                throw new TimeoutException("Condition was not met in time.");
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
     }
 
     public async Task<T> ExecuteDbAsync<T>(Func<AppDbContext, Task<T>> action)

@@ -5,6 +5,7 @@ using Application.Abstractions.Data;
 using Application.Abstractions.Email;
 using Application.Abstractions.Identity;
 using Application.Abstractions.Logs;
+using Application.Abstractions.Messaging;
 using Application.Abstractions.OAuth;
 using Application.Abstractions.Shared;
 using Azure.Identity;
@@ -16,6 +17,7 @@ using Infrastructure.Email;
 using Infrastructure.Identity;
 using Infrastructure.Logs;
 using Infrastructure.OAuth;
+using Infrastructure.Outbox;
 using Infrastructure.Persistence;
 using Infrastructure.Shared;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -33,6 +35,7 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddPersistence();
+        services.AddOutbox(configuration);
         services.AddAuth(configuration);
         services.AddCachingServices();
         services.AddEmail(configuration);
@@ -46,6 +49,13 @@ public static class DependencyInjection
     {
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+    }
+
+    private static void AddOutbox(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.SectionName));
+        services.AddScoped<IDomainEventQueue, DatabaseDomainEventQueue>();
+        services.AddHostedService<OutboxProcessingService>();
     }
 
     private static void AddAuth(this IServiceCollection services, IConfiguration configuration)

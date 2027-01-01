@@ -39,7 +39,8 @@ Lokalnie z Aspire wszystko to widać w Aspire Dashboard, bez konta w Grafanie. N
 | request logging (Serilog) | Information, Error dla 5xx | metoda, ścieżka, status, czas odpowiedzi |
 | `LoggingBehavior` | Warning, Error dla `Failure` | nieudany wynik: nazwa żądania, użytkownik, kod i typ błędu |
 | `GlobalExceptionHandler` | Error | nieobsłużony wyjątek ze stack trace |
-| handlery zdarzeń, e-mail, usługi w tle | Information / Error | np. liczba usuniętych niepotwierdzonych kont, błąd wysyłki e-maila |
+| handlery, e-mail, usługi w tle | Information / Warning / Error | np. liczba usuniętych niepotwierdzonych kont, odwołane konferencje zablokowanego organizatora, błąd wysyłki e-maila z resetem hasła |
+| `OutboxProcessingService` | Warning, Error po ostatniej próbie | nieudana wiadomość outboxu: identyfikator, typ, numer próby, termin kolejnej próby |
 
 Logi nie zawierają haseł, tokenów ani treści żądań. Biblioteki Microsoft i klient HTTP logują od poziomu Warning. Żądania do `GET /api/admin/logs` są logowane na poziomie Debug, żeby odświeżanie panelu logów nie zaśmiecało logów.
 
@@ -71,6 +72,23 @@ sequenceDiagram
 | `limit` | 1–500, domyślnie 100 |
 
 Każdy wpis ma czas, poziom, komunikat, źródło i identyfikator śladu (`traceId`), po którym można znaleźć całe żądanie w Tempo. Retencję logów określa plan Grafana Cloud.
+
+## Wiadomości outboxu
+
+Stan zdarzeń w tle można sprawdzić bezpośrednio w bazie:
+
+```sql
+-- wiadomości oczekujące na ponowienie
+SELECT "Id", "Type", "Attempts", "NextAttemptAt", "Error"
+FROM "OutboxMessages"
+WHERE "ProcessedAt" IS NULL AND "Attempts" > 0
+ORDER BY "NextAttemptAt";
+
+-- ponowienie wiadomości, które wyczerpały próby (po usunięciu przyczyny błędu)
+UPDATE "OutboxMessages"
+SET "Attempts" = 0, "NextAttemptAt" = now()
+WHERE "ProcessedAt" IS NULL AND "Attempts" >= 5;
+```
 
 ## Health checki
 

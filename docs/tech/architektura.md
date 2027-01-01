@@ -125,15 +125,24 @@ Po przekroczeniu limitu API zwraca `429 Too Many Requests`.
 
 ## Zdarzenia domenowe
 
-Reakcje na zdarzenia z innych obszarów obsługują zdarzenia MediatR (`INotification`) publikowane po zapisaniu zmiany w bazie ([ADR-009](../adr/ADR-009-zdarzenia-domenowe.md)).
+Reakcje na zdarzenia z innych obszarów obsługują zdarzenia MediatR (`INotification`), które przechodzą przez outbox w PostgreSQL ([ADR-009](../adr/ADR-009-zdarzenia-domenowe.md), [ADR-011](../adr/ADR-011-outbox.md)).
 
-| Zdarzenie | Publikuje | Handler | Efekt |
+1. Handler zamiast publikować zdarzenie dodaje je przez `IDomainEventQueue.Add`. Wpis trafia do tabeli `OutboxMessages` przy tym samym `SaveChanges` co zmiana, więc oba zapisy są w jednej transakcji.
+2. `OutboxProcessingService` pobiera wiadomości po kolei i publikuje je przez MediatR. Zmiany wykonane przez handlery i oznaczenie wiadomości jako przetworzonej zapisują się w jednej transakcji.
+3. Gdy handler zgłosi błąd, jego zmiany są wycofywane, a wiadomość jest ponawiana później z rosnącym opóźnieniem (1 min, 5 min, 30 min, 2 h, ±20%). Po 5 nieudanych próbach zostaje w tabeli z błędem.
+
+| Zdarzenie | Dodaje | Handler | Efekt |
 |---|---|---|---|
 | `UserRegisteredEvent` | rejestracja | `UserRegisteredHandler` | e-mail z linkiem potwierdzającym |
-| `UserBannedEvent` | zablokowanie użytkownika | `DeleteConferencesOnUserBannedHandler` | odwołanie przyszłych konferencji zablokowanego organizatora |
-| `ConferenceCancelledEvent` | usunięcie konferencji | `SendCancellationEmailsHandler` | e-mail do zapisanych uczestników |
+| `UserBannedEvent` | zablokowanie użytkownika | `DeleteConferencesOnUserBannedHandler` | odwołanie przyszłych konferencji zablokowanego organizatora, `ConferenceCancelledEvent` dla każdej z nich |
+| `ConferenceCancelledEvent` | usunięcie konferencji, odwołanie po blokadzie | `QueueCancellationEmailsHandler` | `CancellationEmailRequestedEvent` dla każdego uczestnika |
+| `CancellationEmailRequestedEvent` | odwołanie konferencji | `SendCancellationEmailHandler` | e-mail do jednego uczestnika |
 
-Handlery działają w tym samym żądaniu. Błąd wysyłki e-maila jest logowany i nie przerywa żądania.
+Odwołanie konferencji tworzy osobną wiadomość dla każdego uczestnika, dzięki czemu błąd wysyłki jednego e-maila ponawia tylko ten e-mail. Żądania nie czekają na wysyłkę e-maili.
+
+Dostarczenie jest typu at-least-once: po awarii między wykonaniem handlera a zatwierdzeniem transakcji handler może wykonać się ponownie. Handlery nie przechwytują błędów, żeby wiadomość mogła zostać ponowiona.
+
+Nowe zdarzenie trzeba dodać do słownika `OutboxEventTypes` w `Infrastructure/Outbox`.
 
 ## Cache
 
@@ -152,6 +161,7 @@ Reguły, które mogłyby zostać złamane przez dwa równoczesne żądania, są 
 | Usługa | Co robi |
 |---|---|
 | `UnconfirmedUserCleanupService` | Co godzinę usuwa konta z niepotwierdzonym e-mailem starsze niż 7 dni. |
+| `OutboxProcessingService` | Przetwarza wiadomości z outboxu: publikuje zdarzenia, ponawia nieudane. Gdy nie ma wiadomości, czeka `Outbox:PollingInterval` (domyślnie 5 s). |
 
 ## Data Protection
 

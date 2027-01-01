@@ -20,14 +20,6 @@ public sealed class UserRegisteredHandler(
             return;
         }
 
-        try
-        {
-            await confirmationSender.SendAsync(user);
-        }
-        catch (Exception ex)
-        {
-            // Registration already succeeded; the user can request a new link via resend-verification.
-            logger.LogError(ex, "Failed to send confirmation email to user {UserId}", notification.UserId);
-        }
+        await confirmationSender.SendAsync(user);
     }
 }
